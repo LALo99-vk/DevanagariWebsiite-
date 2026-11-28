@@ -322,14 +322,13 @@ const Terms = () => {
             </p>
             <div className="space-y-2 text-cream">
               <p>
-                <strong>Email:</strong> sreeshivanifoods@gamil.com
+                <strong>Email:</strong> sreeshivanifoods@gmail.com
               </p>
               <p>
                 <strong>Phone:</strong> 9964560622
               </p>
               <p>
-                <strong>Address:</strong> #5187/A-22, Banashankari Badavane,
-                Davangere-577004, Karnataka
+                <strong>Address:</strong> #5187/A-22, Maha Shankara Nilaya, Banashankari Layout, Davanagere 577004, Karnataka
               </p>
             </div>
           </div>

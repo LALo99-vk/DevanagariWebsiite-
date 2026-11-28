@@ -24,6 +24,7 @@ import Refunds from "./pages/admin/Refunds";
 import Users from "./pages/admin/Users";
 import Analytics from "./pages/admin/Analytics";
 import AdminSettings from "./pages/admin/Settings";
+import Messages from "./pages/admin/Messages";
 import AuthCallback from "./pages/AuthCallback";
 
 // ✅ Import context providers
@@ -249,6 +250,16 @@ function App() {
                       <AdminRoute>
                         <AdminLayout>
                           <PromoCodes />
+                        </AdminLayout>
+                      </AdminRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/messages"
+                    element={
+                      <AdminRoute>
+                        <AdminLayout>
+                          <Messages />
                         </AdminLayout>
                       </AdminRoute>
                     }

@@ -9,6 +9,10 @@ export default {
         display: ['"Source Serif 4"', 'Georgia', 'serif'],
         // Only the animated navbar wordmark keeps Fraunces
         wordmark: ['Fraunces', 'Georgia', 'serif'],
+        // Festival Doorway (Home, Shop, navbar): the client's mockup voices
+        lora: ['Lora', 'Georgia', 'serif'],
+        script: ['"Mrs Saint Delafield"', 'cursive'],
+        italiana: ['Italiana', 'Georgia', 'serif'],
       },
       colors: {
         primary: '#14402E',
@@ -35,6 +39,22 @@ export default {
           600: '#946C1E',
         },
         cream: '#EFE6D2',
+        // Festival Doorway: green wall, sand courtyard, sage, marigold, rice white
+        door: {
+          wall: '#0C2611',
+          'wall-2': '#12331A',
+          leaf: '#2F5A22',
+          sand: '#D4B27C',
+          'sand-2': '#C9A46B',
+          'sand-ink': '#5A4220',
+          sage: '#8A9862',
+          'sage-2': '#7B8955',
+          marigold: '#E39B2D',
+          'marigold-2': '#EDAE4A',
+          rice: '#FBF8F1',
+          paper: '#F5EFE2',
+          ink: '#0C2611',
+        },
         mist: '#B7C2B1',
         ivory: {
           50: '#FBF8F1',

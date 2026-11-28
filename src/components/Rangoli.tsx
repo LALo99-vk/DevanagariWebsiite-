@@ -215,11 +215,17 @@ export function useInView<T extends Element>(margin = "0px 0px -15% 0px") {
 }
 
 /** Corner rangoli that draws itself when its section scrolls into view. */
-export const SectionRangoli = ({ className = "" }: { className?: string }) => {
+export const SectionRangoli = ({
+  className = "",
+  tone = "text-gold-400/30",
+}: {
+  className?: string;
+  tone?: string;
+}) => {
   const [ref, inView] = useInView<HTMLDivElement>();
   return (
     <div ref={ref} className={`pointer-events-none absolute ${className}`}>
-      <Rangoli drawn={inView} className="h-full w-full text-gold-400/30" />
+      <Rangoli drawn={inView} className={`h-full w-full ${tone}`} />
     </div>
   );
 };

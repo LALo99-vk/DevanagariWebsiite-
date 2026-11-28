@@ -27,6 +27,15 @@ if (!supabaseAdmin) {
 // -----------------------------------------------------------------------------
 const FREE_DELIVERY_PINCODES = new Set(['577001', '577002', '577003', '577004', '577005', '577006', '577008']);
 const SHIPPING_CHARGE_PAISE = 99 * 100;
+// Orders whose items come to at least this much ship free anywhere in India.
+const FREE_DELIVERY_MIN_SUBTOTAL_PAISE = 999 * 100;
+// Promo codes that add a free product. The promo_codes row still decides whether the
+// code is active, its minimum order, validity and usage limit (create it as a "fixed"
+// promo worth 0). The gift is saved at its real price with an equal discount, so the
+// order lines keep real prices and the customer pays nothing for it.
+const FREE_GIFT_PROMOS = {
+  ENNEGAYI: { nameIncludes: 'ennegayi', label: 'Ennegayi Premix' },
+};
 const MAX_LINE_ITEMS = 50;
 const MAX_QUANTITY_PER_ITEM = 100;
 const CANCELLABLE_STATUSES = ['pending', 'processing'];
@@ -250,6 +259,17 @@ async function evaluatePromo(code, subtotalPaise) {
   return { promo, discountPaise };
 }
 
+// The cheapest active product matching a gift promo (the 100g Ennegayi Premix today).
+async function findGiftProduct(gift) {
+  const { data, error } = await supabaseAdmin
+    .from('products')
+    .select('id, name, price, stock, is_active')
+    .ilike('name', `%${gift.nameIncludes}%`)
+    .order('price', { ascending: true });
+  if (error) throw new HttpError(500, 'Failed to load the free gift');
+  return (data || []).find((p) => p.is_active !== false) || null;
+}
+
 // -----------------------------------------------------------------------------
 // Checkout: quote → Razorpay order → verify → create DB order
 // -----------------------------------------------------------------------------
@@ -319,16 +339,43 @@ async function buildQuote(userId, body) {
     throw new HttpError(400, 'Please enter a valid 6-digit pincode for this address');
   }
 
-  const subtotalPaise = items.reduce((sum, i) => sum + i._linePaise, 0);
-  const shippingPaise = FREE_DELIVERY_PINCODES.has(String(address.postal_code).trim()) ? 0 : SHIPPING_CHARGE_PAISE;
+  // What the customer put in the cart; offers and free delivery are judged on this.
+  const cartSubtotalPaise = items.reduce((sum, i) => sum + i._linePaise, 0);
+  const freeDelivery =
+    FREE_DELIVERY_PINCODES.has(String(address.postal_code).trim()) ||
+    cartSubtotalPaise >= FREE_DELIVERY_MIN_SUBTOTAL_PAISE;
+  const shippingPaise = freeDelivery ? 0 : SHIPPING_CHARGE_PAISE;
 
   let discountPaise = 0;
   let promoCode = null;
+  let freeItem = null;
   if (body?.promo_code && String(body.promo_code).trim()) {
-    const result = await evaluatePromo(body.promo_code, subtotalPaise);
+    const result = await evaluatePromo(body.promo_code, cartSubtotalPaise);
     discountPaise = result.discountPaise;
     promoCode = result.promo.code;
+
+    const gift = FREE_GIFT_PROMOS[promoCode];
+    if (gift) {
+      const product = await findGiftProduct(gift);
+      if (!product) throw new HttpError(400, `The free ${gift.label} is not available right now`);
+      const alreadyInCart = quantities.get(product.id) || 0;
+      if (Number(product.stock ?? 0) < alreadyInCart + 1) {
+        throw new HttpError(409, `The free ${gift.label} is out of stock right now. Remove the code to continue.`);
+      }
+      const pricePaise = toPaise(product.price);
+      items.push({
+        product_id: product.id,
+        product_name: `${product.name} (free gift)`,
+        product_price: toInr(pricePaise),
+        quantity: 1,
+        total_price: toInr(pricePaise),
+        _linePaise: pricePaise,
+      });
+      discountPaise += pricePaise;
+      freeItem = { product_id: product.id, name: product.name, value: toInr(pricePaise) };
+    }
   }
+  const subtotalPaise = items.reduce((sum, i) => sum + i._linePaise, 0);
 
   const totalPaise = subtotalPaise + shippingPaise - discountPaise;
   if (totalPaise < 100) throw new HttpError(400, 'Order total must be at least ₹1');
@@ -342,6 +389,7 @@ async function buildQuote(userId, body) {
       discount_amount: toInr(discountPaise),
       total: toInr(totalPaise),
       promo_code: promoCode,
+      ...(freeItem ? { free_item: freeItem } : {}),
       shipping_address: address,
     },
   };
@@ -532,6 +580,7 @@ app.post('/api/razorpay/create-order', validateRazorpayConfig, requireUser, limi
         discount_amount: quote.discount_amount,
         total: quote.total,
         promo_code: quote.promo_code,
+        ...(quote.free_item ? { free_item: quote.free_item } : {}),
       },
     });
   } catch (error) {
@@ -888,6 +937,16 @@ app.post('/api/promo/validate', limitPromo, requireSupabase, async (req, res) =>
     const subtotalPaise = Math.max(0, toPaise(orderAmount) || 0);
     const { promo, discountPaise } = await evaluatePromo(code, subtotalPaise);
 
+    let freeItem = null;
+    const gift = FREE_GIFT_PROMOS[promo.code];
+    if (gift) {
+      const product = await findGiftProduct(gift);
+      if (!product || Number(product.stock ?? 0) < 1) {
+        throw new HttpError(409, `The free ${gift.label} is out of stock right now`);
+      }
+      freeItem = { name: product.name, value: Number(product.price) };
+    }
+
     res.json({
       valid: true,
       code: promo.code,
@@ -897,6 +956,7 @@ app.post('/api/promo/validate', limitPromo, requireSupabase, async (req, res) =>
       discountAmount: toInr(discountPaise),
       minOrderAmount: promo.min_order_amount,
       maxDiscountAmount: promo.max_discount_amount,
+      freeItem,
     });
   } catch (error) {
     if (error instanceof HttpError) {

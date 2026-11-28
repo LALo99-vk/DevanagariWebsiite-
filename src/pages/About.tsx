@@ -100,7 +100,7 @@ export default function About() {
             Davangere's own Domestic brand · Traditional Recipe · Small Batch
           </p>
           <p className="mt-1 text-[15px] leading-relaxed text-mist">
-            #5187/A-22, Banashankari Badavane Davangere-577004, Karnataka
+            #5187/A-22, Maha Shankara Nilaya, Banashankari Layout, Davanagere 577004, Karnataka
           </p>
         </div>
       ),
@@ -110,10 +110,7 @@ export default function About() {
       value: (
         <div className="flex flex-wrap gap-3">
           <span className="rounded-lg border border-gold-400/70 px-3 py-1.5 text-[14px] font-semibold text-gold-200">
-            FSSAI No: <span className="tabular-nums">11225313000263</span>
-          </span>
-          <span className="rounded-lg border border-gold-400/70 px-3 py-1.5 text-[14px] font-semibold text-gold-200">
-            ISO Certified
+            FSSAI Lic. No: <span className="tabular-nums">21226208000906</span>
           </span>
         </div>
       ),

@@ -71,6 +71,54 @@
         ],
         "createdAt": "2026-11-26T12:15:31.651Z",
         "reason": "user chose the 'Light ivory' register (DESIGN.md ivory #F6F0E4) for admin in the ask round"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "lora",
+        "createdAt": "2026-11-28T18:21:54.367Z",
+        "reason": "Claude: client's mockup (Web.pdf) sets Lora; Festival Doorway world; DESIGN.md is rewritten at finish"
+      },
+      {
+        "rule": "overused-font",
+        "value": "lora",
+        "createdAt": "2026-11-28T18:21:54.399Z",
+        "reason": "Claude: client-pinned face from his mockup Web.pdf (pdffonts shows Lora)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "source serif 4",
+        "createdAt": "2026-11-28T18:47:06.555Z",
+        "reason": "Claude: site-wide heading face the client chose earlier (recorded in the home surface brief); DESIGN.md is stale and is rewritten at finish"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "mrs saint delafield",
+        "createdAt": "2026-11-28T18:47:06.581Z",
+        "reason": "Claude: signature script for 'Sree Shivani Foods' in the Festival Doorway redesign (stands in for the client mockup's Brittany Signature); DESIGN.md rewritten at finish"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "italiana",
+        "createdAt": "2026-11-28T18:47:06.607Z",
+        "reason": "Claude: display face for 'Free Delivery' / 'Offers and Coupons' (stands in for the client mockup's The Seasons); DESIGN.md rewritten at finish"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "files": [
+          "src/pages/admin/Orders.tsx"
+        ],
+        "createdAt": "2026-11-28T19:27:59.694Z",
+        "reason": "Claude: pre-existing PDF invoice HTML rendered off-screen by html2canvas; a web-safe face keeps the PDF consistent"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "src/pages/admin/Orders.tsx"
+        ],
+        "createdAt": "2026-11-28T19:27:59.722Z",
+        "reason": "Claude: pre-existing PDF invoice HTML (html2canvas), same as the server email templates"
       }
     ]
   }

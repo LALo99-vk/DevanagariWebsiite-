@@ -5,6 +5,7 @@ import {
   BarChart3,
   LayoutGrid,
   LogOut,
+  Mail,
   Menu,
   Package,
   ReceiptText,
@@ -18,6 +19,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useAdmin } from "../context/AdminContext";
 import { supabase } from "../lib/supabaseClient";
+import { MESSAGES_CHANGED } from "../pages/admin/Messages";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -36,6 +38,7 @@ const isActive = (pathname: string, href: string) =>
 const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [toShip, setToShip] = useState(0);
+  const [unread, setUnread] = useState(0);
   const { logout } = useAuth();
   const { adminUser, isSuperAdmin } = useAdmin();
   const location = useLocation();
@@ -62,9 +65,29 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     };
   }, [location.pathname]);
 
+  // New contact messages, shown as a badge on Messages (refreshed on navigation and after a status change).
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () =>
+      supabase
+        .from("contact_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "new")
+        .then(({ count }) => {
+          if (!cancelled) setUnread(count || 0);
+        });
+    refresh();
+    window.addEventListener(MESSAGES_CHANGED, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(MESSAGES_CHANGED, refresh);
+    };
+  }, [location.pathname]);
+
   const navigation: NavItem[] = [
     { name: "Shelf", href: "/admin", icon: LayoutGrid },
     { name: "Orders", href: "/admin/orders", icon: ReceiptText, badge: toShip },
+    { name: "Messages", href: "/admin/messages", icon: Mail, badge: unread },
     { name: "Products", href: "/admin/products", icon: Package },
     { name: "Earnings", href: "/admin/analytics", icon: BarChart3 },
     { name: "Promo codes", href: "/admin/promo-codes", icon: Tag },

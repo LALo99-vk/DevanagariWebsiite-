@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Search,
@@ -22,6 +22,7 @@ import {
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { useAdmin } from "../../context/AdminContext";
+import { useNotification } from "../../context/NotificationContext";
 import { supabase } from "../../lib/supabaseClient";
 import { mockAdminData, simulateDbDelay } from "../../utils/mockData";
 import { supabaseRestApi } from "../../utils/supabaseRestApi";
@@ -90,6 +91,7 @@ interface Order {
 
 const Orders: React.FC = () => {
   const { logAdminAction } = useAdmin();
+  const { showNotification, showError } = useNotification();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -188,7 +190,22 @@ const Orders: React.FC = () => {
     }
   };
 
-  const updateOrderStatus = async (orderId: string, newStatus: string) => {
+  const ordersRef = useRef(orders);
+  ordersRef.current = orders;
+
+  const STATUS_NAME: Record<string, string> = {
+    pending: "Pending",
+    processing: "Processing",
+    shipped: "Shipped",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+  };
+
+  const updateOrderStatus = async (orderId: string, newStatus: string, { undoable = true } = {}) => {
+    // read the live list: an Undo click comes from an older render
+    const previous = ordersRef.current.find((o) => o.id === orderId)?.status;
+    if (!previous || previous === newStatus) return;
+    const label = `Order ${orderId.slice(0, 8).toUpperCase()}`;
     try {
       const { error } = await supabase
         .from("orders")
@@ -201,25 +218,34 @@ const Orders: React.FC = () => {
         action_type: "update",
         resource_type: "order",
         resource_id: orderId,
-        old_values: { status: orders.find((o) => o.id === orderId)?.status },
+        old_values: { status: previous },
         new_values: { status: newStatus },
         ip_address: null,
         user_agent: navigator.userAgent,
       });
 
-      setOrders(
-        orders.map((order) =>
+      setOrders((list) => {
+        const next = list.map((order) =>
           order.id === orderId
-            ? {
-                ...order,
-                status: newStatus as any,
-                updated_at: new Date().toISOString(),
-              }
+            ? { ...order, status: newStatus as any, updated_at: new Date().toISOString() }
             : order
-        )
-      );
+        );
+        ordersRef.current = next;
+        return next;
+      });
+
+      showNotification({
+        type: "success",
+        title: undoable ? `${label} marked ${STATUS_NAME[newStatus] || newStatus}` : `${label} put back to ${STATUS_NAME[newStatus] || newStatus}`,
+        message: undoable ? "Changed by mistake? Undo it." : "The change was undone.",
+        duration: undoable ? 10000 : 4000,
+        ...(undoable
+          ? { action: { label: "Undo", onClick: () => updateOrderStatus(orderId, previous, { undoable: false }) } }
+          : {}),
+      });
     } catch (error) {
       console.error("Error updating order status:", error);
+      showError("Status not changed", "Could not update the order status. Please try again.");
     }
   };
 
@@ -805,13 +831,23 @@ const Orders: React.FC = () => {
                           >
                             <Eye className="h-4 w-4" />
                           </button>
-                          {order.status !== "delivered" &&
+                          {order.status === "delivered" ? (
+                            // A delivered order can only go back to Shipped (marked delivered by mistake).
+                            <select
+                              value={order.status}
+                              onChange={(e) => updateOrderStatus(order.id, e.target.value)}
+                              aria-label="Change status"
+                              className="text-sm border border-adm-rule rounded px-2 py-1"
+                            >
+                              <option value="delivered">Delivered</option>
+                              <option value="shipped">Back to Shipped</option>
+                            </select>
+                          ) : (
                             order.status !== "cancelled" && (
                               <select
                                 value={order.status}
-                                onChange={(e) =>
-                                  updateOrderStatus(order.id, e.target.value)
-                                }
+                                onChange={(e) => updateOrderStatus(order.id, e.target.value)}
+                                aria-label="Change status"
                                 className="text-sm border border-adm-rule rounded px-2 py-1"
                               >
                                 <option value="pending">Pending</option>
@@ -820,7 +856,8 @@ const Orders: React.FC = () => {
                                 <option value="delivered">Delivered</option>
                                 <option value="cancelled">Cancelled</option>
                               </select>
-                            )}
+                            )
+                          )}
                         </div>
                       </td>
                     </tr>

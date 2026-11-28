@@ -10,7 +10,6 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
-import { LickingLogo } from "./LickingWordmark";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -132,9 +131,7 @@ const Navbar = () => {
         <div className="md:hidden px-4 sm:px-6">
           <div className="flex justify-between items-center h-24">
             {location.pathname === "/" ? (
-              <Link to="/" className="flex items-center -mt-1" aria-label="Devanagari home">
-                <LickingLogo className="w-[118px]" />
-              </Link>
+              <span />
             ) : (
               <Link
                 to="/"
@@ -183,12 +180,8 @@ const Navbar = () => {
             })}
           </div>
 
-          {/* Center — logo */}
-          <div className="flex justify-center">
-            <Link to="/" className="flex items-center -mt-1" aria-label="Devanagari home">
-              <LickingLogo className="w-[148px]" />
-            </Link>
-          </div>
+          {/* Center — kept empty: the logo lives in the page itself (client mockup) */}
+          <div />
 
           {/* Right — cart & account */}
           <div className="flex justify-end">

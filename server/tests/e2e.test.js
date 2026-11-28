@@ -161,6 +161,7 @@ before(async () => {
         { name: 'Devanagari Health Mix 200g', price: 200, stock: 100, weight: 200 },
         { name: 'Discontinued Mix', price: 300, stock: 50, weight: 300, is_active: false },
         { name: 'Limited Edition Mix', price: 500, stock: 1, weight: 500 },
+        { name: 'Devanagari Ennegayi Premix', price: 80, stock: 3, weight: 100 },
       ], { defaultToNull: false })
       .select()
   );
@@ -170,6 +171,7 @@ before(async () => {
   S.p200 = byName['Devanagari Health Mix 200g'];
   S.pInactive = byName['Discontinued Mix'];
   S.pLimited = byName['Limited Edition Mix'];
+  S.pEnnegayi = byName['Devanagari Ennegayi Premix'];
 
   await one(
     service.from('promo_codes').insert([
@@ -177,6 +179,9 @@ before(async () => {
       { code: 'BIG20', description: '20% off', discount_type: 'percentage', discount_value: 20, min_order_amount: 500, max_discount_amount: 200, usage_limit: 500, is_active: false },
       { code: 'FLAT50', description: '₹50 off', discount_type: 'fixed', discount_value: 50, min_order_amount: 300 },
       { code: 'USEDUP', description: 'gone', discount_type: 'percentage', discount_value: 5, usage_limit: 1, used_count: 1 },
+      // The client's Shop page offers, created the way the admin panel would.
+      { code: 'HEALTHY', description: '10% off on ₹799 or more', discount_type: 'percentage', discount_value: 10, min_order_amount: 799 },
+      { code: 'ENNEGAYI', description: 'Free Ennegayi Premix on ₹499 or more', discount_type: 'fixed', discount_value: 0, min_order_amount: 499 },
     ], { defaultToNull: false })
   );
 
@@ -479,9 +484,9 @@ describe('6. Buying products (full checkout)', () => {
       },
     });
     assert.equal(created.status, 200, JSON.stringify(created.body));
-    // 800 + 2×400 = 1600; 10% = 160 capped at 100; shipping 99 → 1599
-    assert.equal(created.body.amount, 159900);
-    assert.deepEqual(created.body.quote, { subtotal: 1600, shipping_amount: 99, discount_amount: 100, total: 1599, promo_code: 'SAVE10' });
+    // 800 + 2×400 = 1600; 10% = 160 capped at 100; ₹999+ ships free → 1500
+    assert.equal(created.body.amount, 150000);
+    assert.deepEqual(created.body.quote, { subtotal: 1600, shipping_amount: 0, discount_amount: 100, total: 1500, promo_code: 'SAVE10' });
 
     const paid = fake.pay(created.body.id);
     const verified = await api('POST', '/api/razorpay/verify-payment', {
@@ -495,8 +500,8 @@ describe('6. Buying products (full checkout)', () => {
     assert.equal(order.user_id, S.cust.user.id);
     assert.equal(Number(order.subtotal), 1600);
     assert.equal(Number(order.discount_amount), 100);
-    assert.equal(Number(order.shipping_amount), 99);
-    assert.equal(Number(order.total), 1599, 'total must keep the discount (old trigger dropped it)');
+    assert.equal(Number(order.shipping_amount), 0);
+    assert.equal(Number(order.total), 1500, 'total must keep the discount (old trigger dropped it)');
     assert.equal(order.promo_code, 'SAVE10');
     assert.ok(order.order_number, 'order number assigned');
     assert.equal(order.shipping_address.id, S.addrPaid);
@@ -522,6 +527,84 @@ describe('6. Buying products (full checkout)', () => {
     assert.equal(created.body.quote.shipping_amount, 0);
     assert.equal(created.body.amount, 20000);
     assert.equal(verified.status, 200);
+  });
+
+  test('orders of ₹999 or more ship free anywhere; just below pays shipping', async () => {
+    // 2 × ₹400 + ₹200 = ₹1000 to a Bengaluru address
+    const over = await api('POST', '/api/razorpay/create-order', {
+      token: S.cust.token,
+      body: { items: [{ product_id: S.p450, quantity: 2 }, { product_id: S.p200, quantity: 1 }], address_id: S.addrPaid },
+    });
+    assert.equal(over.status, 200, JSON.stringify(over.body));
+    assert.equal(over.body.quote.shipping_amount, 0);
+    assert.equal(over.body.amount, 100000);
+    // ₹800 still pays ₹99
+    const under = await api('POST', '/api/razorpay/create-order', {
+      token: S.cust.token,
+      body: { items: [{ product_id: S.p450, quantity: 2 }], address_id: S.addrPaid },
+    });
+    assert.equal(under.body.quote.shipping_amount, 99);
+    // The threshold is judged before discounts: ₹1000 with SAVE10 still ships free.
+    const discounted = await api('POST', '/api/razorpay/create-order', {
+      token: S.cust.token,
+      body: { items: [{ product_id: S.p450, quantity: 2 }, { product_id: S.p200, quantity: 1 }], address_id: S.addrPaid, promo_code: 'SAVE10' },
+    });
+    assert.equal(discounted.body.quote.shipping_amount, 0);
+  });
+
+  test('HEALTHY: 10% off from ₹799, refused below it', async () => {
+    const ok = await api('POST', '/api/razorpay/create-order', {
+      token: S.cust.token,
+      body: { items: [{ product_id: S.p450, quantity: 2 }], address_id: S.addrPaid, promo_code: 'healthy' },
+    });
+    assert.equal(ok.status, 200, JSON.stringify(ok.body));
+    assert.equal(ok.body.quote.discount_amount, 80);
+    assert.equal(ok.body.amount, (800 + 99 - 80) * 100);
+    const low = await api('POST', '/api/razorpay/create-order', {
+      token: S.cust.token,
+      body: { items: [{ product_id: S.p450, quantity: 1 }], address_id: S.addrPaid, promo_code: 'HEALTHY' },
+    });
+    assert.equal(low.status, 400);
+    assert.match(low.body.error, /799/);
+  });
+
+  test('ENNEGAYI: a free premix is added at no cost, stock is taken, totals add up', async () => {
+    const preview = await api('POST', '/api/promo/validate', { body: { code: 'ennegayi', orderAmount: 500 } });
+    assert.equal(preview.status, 200, JSON.stringify(preview.body));
+    assert.equal(preview.body.discountAmount, 0);
+    assert.equal(preview.body.freeItem.name, 'Devanagari Ennegayi Premix');
+
+    const stockBefore = stockOf(S.pEnnegayi);
+    const { created, verified } = await buy(S.cust, [{ product_id: S.p450, quantity: 1 }, { product_id: S.p200, quantity: 1 }], S.addrPaid, 'ENNEGAYI');
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    // Cart ₹600 + ₹99 shipping; the gift is ₹80 on the order and ₹80 off, so the customer pays 699.
+    assert.equal(created.body.amount, 69900);
+    assert.deepEqual(created.body.quote, {
+      subtotal: 680, shipping_amount: 99, discount_amount: 80, total: 699, promo_code: 'ENNEGAYI',
+      free_item: { product_id: S.pEnnegayi, name: 'Devanagari Ennegayi Premix', value: 80 },
+    });
+    assert.equal(verified.status, 200, JSON.stringify(verified.body));
+    const gift = verified.body.order.order_items.find((i) => i.product_id === S.pEnnegayi);
+    assert.equal(gift.product_name, 'Devanagari Ennegayi Premix (free gift)');
+    assert.equal(gift.quantity, 1);
+    assert.equal(stockOf(S.pEnnegayi), stockBefore - 1);
+
+    // Below ₹499 the code is refused.
+    const low = await api('POST', '/api/razorpay/create-order', {
+      token: S.cust.token,
+      body: { items: [{ product_id: S.p200, quantity: 1 }], address_id: S.addrPaid, promo_code: 'ENNEGAYI' },
+    });
+    assert.equal(low.status, 400);
+
+    // When the premix runs out, the code says so instead of charging for it.
+    sql(`update public.products set stock = 0 where id = '${S.pEnnegayi}'`);
+    const gone = await api('POST', '/api/razorpay/create-order', {
+      token: S.cust.token,
+      body: { items: [{ product_id: S.p450, quantity: 2 }], address_id: S.addrPaid, promo_code: 'ENNEGAYI' },
+    });
+    assert.equal(gone.status, 409);
+    assert.match(gone.body.error, /out of stock/);
+    sql(`update public.products set stock = ${stockBefore - 1} where id = '${S.pEnnegayi}'`);
   });
 
   test('fixed-amount promo with minimum order', async () => {
@@ -702,11 +785,12 @@ describe('8. Cancellations and refunds', () => {
 
     const r = await api('POST', `/api/orders/${orderId}/cancel`, { token: S.cust.token });
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.equal(r.body.refund.amount, (1200 + 99) * 100);
+    // ₹1200 of items ships free (₹999+)
+    assert.equal(r.body.refund.amount, 1200 * 100);
     const row = sql(`select status || '|' || payment_status || '|' || refund_amount::int || '|' || refund_status from public.orders where id='${orderId}'`);
-    assert.equal(row, 'cancelled|refunded|1299|processed');
+    assert.equal(row, 'cancelled|refunded|1200|processed');
     assert.equal(stockOf(S.p450), stockBefore + 3);
-    assert.equal((await fake.payments.fetch(paid.razorpay_payment_id)).amount_refunded, 129900);
+    assert.equal((await fake.payments.fetch(paid.razorpay_payment_id)).amount_refunded, 120000);
     S.cancelledOrderId = orderId;
   });
   test('cancelling twice does not refund twice', async () => {

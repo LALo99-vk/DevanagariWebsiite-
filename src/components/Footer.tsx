@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Mail, Phone, MapPin, Facebook, Instagram } from "lucide-react";
+import { Mail, Phone, MapPin, Facebook, Instagram, MessageCircle } from "lucide-react";
 
 const linkClass =
   "block w-fit text-[15px] text-mist transition-colors hover:text-gold-300";
@@ -8,7 +8,7 @@ const headingClass = "font-display text-xl text-gold-300";
 
 const Footer = () => {
   return (
-    <footer className="bg-emerald-900 border-t border-gold-400/20 text-cream">
+    <footer className="bg-emerald-900 border-t-[6px] border-door-sand text-cream">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-16 pb-8">
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand */}
@@ -51,7 +51,6 @@ const Footer = () => {
           <div className="lg:col-span-2 space-y-4">
             <h4 className={headingClass}>Customer Care</h4>
             <div className="space-y-2.5">
-              <a href="#" className={linkClass}>FAQ</a>
               <Link to="/terms" className={linkClass}>Terms and Conditions</Link>
               <Link to="/privacy" className={linkClass}>Privacy Policy</Link>
             </div>
@@ -73,11 +72,29 @@ const Footer = () => {
                 className="flex items-center gap-3 text-mist transition-colors hover:text-gold-300"
               >
                 <Phone size={16} strokeWidth={1.6} className="shrink-0 text-gold-400" />
-                9964560622
+                +91 9964560622
+              </a>
+              <a
+                href="https://wa.me/919964560622"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 text-mist transition-colors hover:text-gold-300"
+              >
+                <MessageCircle size={16} strokeWidth={1.6} className="shrink-0 text-gold-400" />
+                WhatsApp us
+              </a>
+              <a
+                href="https://www.instagram.com/sreeshivanifoods?igsh=M3JsbzB1bXdtcXNy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 text-mist transition-colors hover:text-gold-300"
+              >
+                <Instagram size={16} strokeWidth={1.6} className="shrink-0 text-gold-400" />
+                @sreeshivanifoods
               </a>
               <div className="flex items-start gap-3 text-mist">
                 <MapPin size={16} strokeWidth={1.6} className="mt-1 shrink-0 text-gold-400" />
-                <span>#5187/A-22, Banashankari Badavane Davangere-577004, Karnataka</span>
+                <span>#5187/A-22, Maha Shankara Nilaya, Banashankari Layout, Davanagere 577004, Karnataka</span>
               </div>
             </div>
           </div>

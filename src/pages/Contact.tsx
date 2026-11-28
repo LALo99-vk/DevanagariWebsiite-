@@ -232,7 +232,7 @@ const Contact = () => {
                   <MapPin size={18} strokeWidth={1.6} />
                 </span>
                 <span className="pt-2.5 leading-relaxed">
-                  #5187/A-22, Banashankari Badavane Davangere-577004, Karnataka
+                  #5187/A-22, Maha Shankara Nilaya, Banashankari Layout, Davanagere 577004, Karnataka
                 </span>
               </li>
             </ul>

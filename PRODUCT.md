@@ -39,7 +39,7 @@ Davangere's own domestic brand from Sree Shivani Foods: 21 grains in one mix, bl
 
 ## Evidence on Hand
 
-- FSSAI No: 11225313000263; ISO Certified.
+- FSSAI Licence No: 21226208000906 (printed on the current packs; replaced the old registration 11225313000263 on 2026-11-29). (Do not claim ISO certification: the client asked for it to be removed, 2026-11-28.)
 - Address: #5187/A-22, Banashankari Badavane Davangere-577004, Karnataka. Phone 9964560622, email sreeshivanifoods@gmail.com.
 - Pack flyer (`src/assets/sreeshivanihero.png`): 22g protein in 100g, suitable for all ages, no added preservatives, no artificial flavours, zero sugar, zero cholesterol, zero trans fat.
 - Vision and mission statements (existing About copy).
@@ -48,7 +48,7 @@ Davangere's own domestic brand from Sree Shivani Foods: 21 grains in one mix, bl
 
 ## Product Principles
 
-1. Show what is inside before asking for trust: the 21 ingredients are the proof.
+1. The Home page speaks for the brand (Devanagari by Sree Shivani Foods), never for one product: no 21-ingredient, zero-sugar or other single-product claims there (client, 2026-11-29). Product facts (ingredients, promises, back of pack) live on Shop and About.
 2. Local and honest: lead with Davangere and the real maker, never invented credentials.
 3. One mix for the whole family: speak to households, not athletes alone.
 4. Keep the client's wording; new copy needs approval.

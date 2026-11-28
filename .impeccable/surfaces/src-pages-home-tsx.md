@@ -2,30 +2,29 @@
 version: 1
 slug: "src-pages-home-tsx"
 primary_target: "src/pages/Home.tsx"
-related_targets: []
+related_targets: ["src/pages/Shop.tsx","src/components/Navbar.tsx","src/components/Footer.tsx"]
 ---
 
-Scope: / route hero (first viewport of src/pages/Home.tsx). Visitor mode: Persuade. Sections below the hero are out of scope for this round.
+Scope: / (src/pages/Home.tsx, whole page) and /shop (src/pages/Shop.tsx), plus the shared Navbar (white bar, per the client's mockup) and the Footer (sand top rule, FAQ removed). Visitor mode: Persuade (Home), Persuade with a working add-to-cart (Shop).
 
-Audience: Davangere families meeting the brand; the client wants the home to highlight the brand (Devanagari by Sree Shivani Foods), not one product, now that there are two (Health Mix, Ennegayi Premix) and more coming.
-Action: Shop now (to /shop).
-Constraints: static, no animation in the hero (user). Emerald & gold kept (client). Headings in a plain serif, Source Serif 4, site-wide (client: Fraunces looked too unusual); the navbar LickingWordmark keeps its own Fraunces face (user: keep as is).
-Draft copy for client approval: "by Sree Shivani Foods, Davangere", "Grains, millets and spices, ground in small batches for every family."
-History: .impeccable/mocks/hero/h1-h4 were ad-hoc static hero mockups shown in chat before the third decision round; superseded by decision/hero-grain.html (chosen on the decision page). None was approved.
-Build notes (finish review round 1): the gold outline was dropped (variable-font overlaps showed when stroked); legibility comes from the plate grade instead: every letter region >= 3.5:1 on emerald-ground. The by-line sits under the word as a signature (no eyebrow). Phones use a tighter plate crop. The navbar uses LickingLogo (client badge raster + live green swoosh) per the user.
+Audience: Davangere families. The client (Sree Shivani Foods) rejected the previous home and sent his own mockups (Downloads/Web.pdf, 2026-11-28). The user's instruction: follow his mockup, keep his sections and copy, but fix the placements so it reads premium and professional.
+Action: Shop now (Home) and Add to cart (Shop).
+Proof/content: his copy (Celebrating Flavours that bring us Together; A Journey Built on Trust; New Arrival Ennegayi Premix; A Timeless Taste for Every Generation; Honest Reviews; Free Delivery; Offers and Coupons HEALTHY / ENNEGAYI / free delivery above ₹999). Real pack cutouts (src/assets/packs), his stone podium photo (cut out), logo badge.
+Constraints: static hero (no ambient animation). Reviews section built but hidden until the client sends real reviews (src/data/reviews.ts). Timeless Taste uses our own photos until he sends originals. Remove ISO certified and FAQ (client). Offers must work at checkout: free delivery on ₹999+ India-wide, ENNEGAYI free premix on ₹499+, HEALTHY created in admin. Fonts: Lora and a signature script (client-pinned by his mockup; Lora overrides the overused-font warning for that reason).
+History: decision round home5 (2026-11-28): Festival Doorway chosen over Mysore Silk Border (pick), Pack Drawer (competitive), canon. Sketch: .impeccable/mocks/decision/home5-doorway.html. Earlier hero briefs (Made of grain) are superseded.
 
 ## Direction contract
 
-THESIS: The name is the food. One enormous "Devanagari" fills the width, its letters cut from a real photograph of millet pouring through a farmer's hands. Refuses the split hero and the pack shot entirely.
+THESIS: The home page is the family doorway on a festival morning: a mango-leaf thorana overhead, the four packs standing on stone steps at the threshold, the courtyard floor below. It refuses the split hero with a pack shot and the banner carousel his category ships.
 
-OWN-WORLD: Emerald-ground field, no panels. The wordmark is the only image: photo clipped to Source Serif 4 800 letterforms, a 1px gold-light outline so every letter reads over dark parts of the photo. Gold-light serif by-line, one 1px gold rule at 45%, cream serif statement with one gold phrase, gold pill button.
+OWN-WORLD: Deep green lime-washed wall (#0C2611) over a sand courtyard floor (#D4B27C) meeting on one hard horizon; sage (#8A9862) and marigold (#E39B2D) as the festival colours; rice-white (#FBF8F1) nav and paper; a drawn mango-leaf and marigold garland on a gold cord; a rice-flour scallop line on the floor; his sandstone podiums. Lora caps and italic, one signature script for "Sree Shivani Foods". Pill buttons in marigold.
 
-STORY: The visitor reads who (Sree Shivani Foods, Davangere), sees the brand name made of grain, understands it is wholesome grain food made in small batches, and shops.
+STORY: The visitor sees the brand at its doorway, every pack with its size and MRP, learns the maker's promise and the new Ennegayi Premix, sees heritage and family, then shops. On Shop, each pack stands on its own threshold with a working Add to cart, then the free-delivery promise and coupon stubs they can copy.
 
-FIRST VIEWPORT: The word edge to edge (56px margins, ~320px tall at 1440); a right-aligned gold signature "by Sree Shivani Foods, Davangere" under it; full-width gold rule; left: two-line serif statement ~34px; right: Shop now. Mobile: word at full width, signature, rule, statement, full-width button, fixed top spacing.
+FIRST VIEWPORT: White nav (links left, cart and Google sign-in right). Thorana across the full width under it. Left column: logo badge, CELEBRATING FLAVOURS (Lora caps ~58px, sand), "that bring us Together" italic, the script signature, marigold Shop now. Right: his stones straddling the wall/floor horizon at ~y700 (1440x900), 500g / 1kg / 200g / Ennegayi standing on them, each with a fine leader-line callout to name, size and MRP (NEW ARRIVAL tag on Ennegayi). The floor starts with the rice-flour line. Mobile: thorana with fewer swags, the column, then the scene scaled as one unit.
+Signature interaction: a pack lifts off its stone on hover/focus while its callout brightens; each pack and callout links to Shop. Shop: copy-the-code coupon stubs. No ambient motion.
+Raises: one horizon every section hangs off; leader-line callouts; one idea per full-width band; one held scene, no carousel; one fixed reading measure (~36ch).
 
-Signature interaction: none by brief; static. Hover only on the button (colour), focus ring gold.
-
-FORM: Made of grain, position 2 of 7 on the ordered list, seed:3c89e9123e78dad1
+FORM: Festival Doorway (Ugadi thorana and threshold), position 4 of 7 on the ordered list, seed:64139b712a4ac699
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

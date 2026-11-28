@@ -17,6 +17,8 @@ const Checkout = () => {
   const [promoCode, setPromoCode] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
   const [promoDiscount, setPromoDiscount] = useState(0);
+  const [promoDescription, setPromoDescription] = useState("");
+  const [freeItem, setFreeItem] = useState<{ name: string; value: number } | null>(null);
   const [shippingAddress, setShippingAddress] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
@@ -31,12 +33,15 @@ const Checkout = () => {
     "577008",
   ];
   const shippingCharge = 99;
+  // Matches the server: free delivery anywhere in India on ₹999 of items or more.
+  const freeDeliveryMinimum = 999;
 
   // Calculate totals
   const subtotal =
     cartItems?.reduce((sum, item) => sum + item.price * item.quantity, 0) || 0;
-  const isFreeDelivery =
-    shippingAddress && freeDeliveryPincodes.includes(shippingAddress.pincode);
+  const isDavangere =
+    Boolean(shippingAddress) && freeDeliveryPincodes.includes(shippingAddress.pincode);
+  const isFreeDelivery = isDavangere || subtotal >= freeDeliveryMinimum;
   const shipping = isFreeDelivery ? 0 : shippingCharge;
   const discount = promoApplied ? promoDiscount : 0;
   const total = subtotal + shipping - discount;
@@ -73,6 +78,8 @@ const Checkout = () => {
       if (data.valid) {
         setPromoApplied(true);
         setPromoDiscount(data.discountAmount || 0);
+        setPromoDescription(data.description || "");
+        setFreeItem(data.freeItem || null);
         showSuccess("Promo Applied", `${data.description}`);
       } else {
         showError(
@@ -222,7 +229,9 @@ const Checkout = () => {
               </div>
               {promoApplied && (
                 <p className="text-emerald-300 text-sm mt-2">
-                  ✓ 10% discount applied!
+                  ✓ {freeItem
+                    ? `A free ${freeItem.name} will be added to your order`
+                    : promoDescription || "Promo applied"}
                 </p>
               )}
             </div>
@@ -275,10 +284,17 @@ const Checkout = () => {
                   <span className="font-semibold">₹{subtotal.toFixed(2)}</span>
                 </div>
 
-                {promoApplied && (
+                {promoApplied && discount > 0 && (
                   <div className="flex justify-between text-emerald-300">
-                    <span>Discount (10%)</span>
+                    <span>Discount ({promoCode.trim().toUpperCase()})</span>
                     <span>-₹{discount.toFixed(2)}</span>
+                  </div>
+                )}
+
+                {promoApplied && freeItem && (
+                  <div className="flex justify-between text-emerald-300">
+                    <span>Free gift: {freeItem.name}</span>
+                    <span>Free</span>
                   </div>
                 )}
 
@@ -288,7 +304,7 @@ const Checkout = () => {
                     Shipping
                     {isFreeDelivery && (
                       <span className="ml-2 text-emerald-300 text-sm">
-                        (Free for Davangere)
+                        {isDavangere ? "(Free for Davangere)" : "(Free above ₹999)"}
                       </span>
                     )}
                   </span>

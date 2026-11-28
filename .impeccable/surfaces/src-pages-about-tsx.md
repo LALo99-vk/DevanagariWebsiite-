@@ -9,7 +9,7 @@ Scope: /about route (src/pages/About.tsx). Visitor mode: Persuade.
 
 Audience: local Davangere families checking who makes the mix before buying.
 Job: understand the company at a glance, then shop or get in touch.
-Proof/content: existing facts only (product name, 21 ingredients from src/data/ingredients.ts, vision, mission, Sree Shivani Foods + address, FSSAI 11225313000263, ISO Certified, phone, email). No company image, no rangoli. New copy only with client approval.
+Proof/content: existing facts only (product name, 21 ingredients from src/data/ingredients.ts, vision, mission, Sree Shivani Foods + address, FSSAI 21226208000906, phone, email; no ISO claim (client removed it 2026-11-28)). No company image, no rangoli. New copy only with client approval.
 
 ## Direction contract
 
