@@ -52,6 +52,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
   const [promoCode, setPromoCode] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
   const [promoDiscount, setPromoDiscount] = useState(0);
+  const [promoChecking, setPromoChecking] = useState(false);
+  const [freeItem, setFreeItem] = useState<{ name: string; value: number } | null>(null);
+  const [promoDescription, setPromoDescription] = useState("");
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<UserAddress | null>(
     null
@@ -92,9 +95,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
 
   // Calculate totals
   const subtotal = totalPrice;
-  const isFreeDelivery =
-    selectedAddress &&
-    freeDeliveryPincodes.includes(selectedAddress.postal_code);
+  // Same rules as the server: Davangere pincodes, or ₹999 of items anywhere in India.
+  const FREE_DELIVERY_MINIMUM = 999;
+  const isDavangere =
+    Boolean(selectedAddress && freeDeliveryPincodes.includes(selectedAddress.postal_code));
+  const isFreeDelivery = isDavangere || subtotal >= FREE_DELIVERY_MINIMUM;
   const shipping = isFreeDelivery ? 0 : 99;
   const discount = promoApplied ? promoDiscount : 0;
   const total = subtotal + shipping - discount;
@@ -185,6 +190,8 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
       showError("Invalid Code", "Please enter a promo code");
       return;
     }
+    if (promoChecking) return;
+    setPromoChecking(true);
 
     try {
       const response = await fetch(
@@ -207,6 +214,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
         setPromoApplied(true);
         // Use the discount amount calculated by the server
         setPromoDiscount(data.discountAmount || 0);
+        setFreeItem(data.freeItem || null);
+        setPromoDescription(data.description || "");
+        setPromoCode(String(data.code || promoCode).toUpperCase());
         showSuccess("Promo Applied", `${data.description}`);
       } else {
         showError(
@@ -217,8 +227,54 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
     } catch (error) {
       console.error("Promo code validation error:", error);
       showError("Error", "Failed to validate promo code. Please try again.");
+    } finally {
+      setPromoChecking(false);
     }
   };
+
+  const removePromo = () => {
+    setPromoApplied(false);
+    setPromoDiscount(0);
+    setFreeItem(null);
+    setPromoDescription("");
+    setPromoCode("");
+  };
+
+  // What the coupon is worth to the customer: money off plus the value of any free gift.
+  const couponSavings = (promoApplied ? discount : 0) + (promoApplied && freeItem ? Number(freeItem.value) || 0 : 0);
+  const couponBreakdown = promoApplied ? (
+    <div className="rounded-lg border border-emerald-300/25 bg-emerald-300/[0.06] px-3 py-2.5 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-semibold text-emerald-300">
+          Coupon {promoCode.trim().toUpperCase()} applied
+        </span>
+        <button type="button" onClick={removePromo} className="text-xs font-semibold text-mist underline underline-offset-2 hover:text-cream">
+          Remove
+        </button>
+      </div>
+      {promoDescription && <p className="mt-0.5 text-xs text-mist">{promoDescription}</p>}
+      {discount > 0 && (
+        <div className="mt-2 flex justify-between text-cream/90">
+          <span>Discount</span>
+          <span className="tabular-nums">-₹{discount.toFixed(2)}</span>
+        </div>
+      )}
+      {freeItem && (
+        <div className="mt-2 flex justify-between gap-3 text-cream/90">
+          <span>
+            Free gift: {freeItem.name}
+            <span className="text-mist"> (worth ₹{Number(freeItem.value).toFixed(0)})</span>
+          </span>
+          <span>Free</span>
+        </div>
+      )}
+      {couponSavings > 0 && (
+        <div className="mt-2 border-t border-emerald-300/20 pt-2 font-semibold text-emerald-300">
+          You save ₹{couponSavings.toFixed(2)} with this coupon
+        </div>
+      )}
+    </div>
+  ) : null;
 
   const handleOfferSelect = (offer: any) => {
     if (offer.applicable) {
@@ -538,16 +594,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                   <span className="text-mist">Subtotal</span>
                   <span className="font-semibold">₹{subtotal.toFixed(2)}</span>
                 </div>
-                {promoApplied && (
-                  <div className="flex justify-between text-emerald-300">
-                    <span>Discount</span>
-                    <span>-₹{discount.toFixed(2)}</span>
-                  </div>
-                )}
+                {couponBreakdown}
                 <div className="flex justify-between">
                   <span className="text-mist">Shipping</span>
                   <span className="font-semibold">
-                    {isFreeDelivery ? "Free" : `₹${shipping}`}
+                    {isFreeDelivery ? (isDavangere ? "Free (Davangere)" : "Free (above ₹999)") : `₹${shipping}`}
                   </span>
                 </div>
                 <div className="border-t border-gold-400/20 pt-2">
@@ -599,10 +650,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                 />
                 <button
                   onClick={handlePromoCode}
-                  disabled={promoApplied || !promoCode.trim()}
+                  disabled={promoApplied || promoChecking || !promoCode.trim()}
                   className="px-3 sm:px-4 py-2 bg-gold-400 text-emerald-950 text-sm rounded-full hover:bg-gold-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
-                  {promoApplied ? "Applied" : "Apply"}
+                  {promoApplied ? "Applied" : promoChecking ? "Checking…" : "Apply"}
                 </button>
               </div>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mt-2 space-y-1 sm:space-y-0">
@@ -762,16 +813,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                   </span>
                   <span className="font-semibold">₹{subtotal.toFixed(2)}</span>
                 </div>
-                {promoApplied && (
-                  <div className="flex justify-between text-emerald-300 text-sm sm:text-base">
-                    <span>Discount</span>
-                    <span>-₹{discount.toFixed(2)}</span>
-                  </div>
-                )}
+                {couponBreakdown}
                 <div className="flex justify-between text-sm sm:text-base">
                   <span className="text-mist">Shipping</span>
                   <span className="font-semibold">
-                    {isFreeDelivery ? "Free" : `₹${shipping}`}
+                    {isFreeDelivery ? (isDavangere ? "Free (Davangere)" : "Free (above ₹999)") : `₹${shipping}`}
                   </span>
                 </div>
                 <div className="border-t border-gold-400/20 pt-2">
@@ -899,7 +945,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                           <span className="bg-emerald-300/15 text-emerald-300 px-2 py-1 rounded-full text-xs font-medium">
                             {offer.type === "shipping"
                               ? "FREE SHIPPING"
-                              : `${offer.discount}% OFF`}
+                              : offer.type === "fixed"
+                              ? Number(offer.discount) > 0
+                                ? `₹${Number(offer.discount)} OFF`
+                                : "FREE GIFT"
+                              : `${Number(offer.discount)}% OFF`}
                           </span>
                         ) : (
                           <span className="bg-[#F0A08C]/15 text-[#F0A08C] px-2 py-1 rounded-full text-xs font-medium">
