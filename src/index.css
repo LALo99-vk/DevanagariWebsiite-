@@ -616,8 +616,9 @@ html.admin-mode ::-webkit-scrollbar-thumb:hover {
 /* Shop coupon stubs: a ticket notched on both sides at its perforation */
 .coupon {
   border-radius: 10px;
-  --notch: radial-gradient(circle 12px at 0 calc(100% - 76px), #0000 98%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 12px at 100% calc(100% - 76px), #0000 98%, #000) right / 51% 100% no-repeat;
+  /* the notches sit on the perforation, --stub above the bottom (the code strip's height) */
+  --notch: radial-gradient(circle 12px at 0 calc(100% - var(--stub, 76px)), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% calc(100% - var(--stub, 76px)), #0000 98%, #000) right / 51% 100% no-repeat;
   -webkit-mask: var(--notch);
   mask: var(--notch);
 }

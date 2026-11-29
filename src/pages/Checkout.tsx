@@ -170,7 +170,7 @@ const Checkout = () => {
   // Show loading state while cartItems is being loaded
   if (!cartItems) {
     return (
-      <div className="bg-emerald-950 text-cream pt-24 min-h-screen flex items-center justify-center">
+      <div className="bg-emerald-950 text-cream pt-16 md:pt-24 min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold-400"></div>
       </div>
     );
@@ -181,7 +181,7 @@ const Checkout = () => {
   }
 
   return (
-    <div className="bg-emerald-950 text-cream pt-24 min-h-screen">
+    <div className="bg-emerald-950 text-cream pt-16 md:pt-24 min-h-screen">
       <div className="px-4 py-8 mx-auto max-w-6xl sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">

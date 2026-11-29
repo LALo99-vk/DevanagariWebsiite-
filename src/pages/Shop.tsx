@@ -177,7 +177,7 @@ const Shop = () => {
 
   if (loading) {
     return (
-      <div className="bg-door-wall pt-24 min-h-screen flex items-center justify-center">
+      <div className="bg-door-wall pt-16 md:pt-24 min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-2 border-door-sand/25 border-t-door-sand"></div>
           <p className="font-lora text-[16px] text-door-paper">Loading products…</p>
@@ -192,7 +192,7 @@ const Shop = () => {
     (!databaseStatus.isConnected || !databaseStatus.tablesExist)
   ) {
     return (
-      <div className="bg-emerald-950 pt-24 min-h-screen">
+      <div className="bg-emerald-950 pt-16 md:pt-24 min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="panel p-8">
             <div className="flex items-center mb-4">
@@ -246,8 +246,8 @@ const Shop = () => {
   return (
     <div className="bg-door-wall font-lora text-door-paper">
       {/* ───────── The range, each pack on its own threshold ───────── */}
-      <section className="relative pt-24">
-        <Thorana size="short" className="absolute inset-x-0 top-24" />
+      <section className="relative pt-16 md:pt-24">
+        <Thorana size="short" className="absolute inset-x-0 top-16 md:top-24" />
         <div className="mx-auto max-w-[90rem] px-5 pb-20 pt-32 sm:px-8 sm:pt-36 lg:px-14">
           <h1 className="sr-only">Shop Devanagari products</h1>
           {sortedProducts.length > 0 ? (
@@ -296,7 +296,7 @@ const Shop = () => {
           >
             Offers and Coupons
           </h2>
-          <ul className="mt-12 grid gap-6 md:grid-cols-3 lg:mt-14">
+          <ul className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 md:grid-cols-3 lg:mt-14">
             <Coupon code="HEALTHY">
               Use “HEALTHY” at checkout for instant 10 percent off on a minimum bill of ₹799
             </Coupon>
@@ -336,20 +336,20 @@ const Coupon = ({ code, children }: { code?: string; children: React.ReactNode }
     }
   };
   return (
-    <li className="coupon flex flex-col bg-door-sage text-door-ink">
-      <div className="flex-1 px-7 pb-6 pt-7">
-        <p className="text-[19px] leading-[1.5]">{children}</p>
+    <li className="coupon flex flex-col bg-door-sage text-door-ink [--stub:56px] sm:[--stub:76px]">
+      <div className="flex-1 px-5 pb-4 pt-5 sm:px-7 sm:pb-6 sm:pt-7">
+        <p className="text-[16px] leading-[1.5] sm:text-[19px]">{children}</p>
       </div>
-      <div className="flex h-[76px] items-center justify-between gap-4 border-t-2 border-dashed border-door-ink/35 px-7">
+      <div className="flex h-[var(--stub)] items-center justify-between gap-3 border-t-2 border-dashed border-door-ink/35 px-5 sm:gap-4 sm:px-7">
         {code ? (
           <>
-            <span className="rounded border border-dashed border-door-ink/60 px-3 py-1.5 text-[17px] font-semibold tracking-[0.14em]">
+            <span className="rounded border border-dashed border-door-ink/60 px-2.5 py-1 text-[14px] font-semibold tracking-[0.14em] sm:px-3 sm:py-1.5 sm:text-[17px]">
               {code}
             </span>
             <button
               type="button"
               onClick={copy}
-              className="inline-flex items-center gap-2 rounded-full bg-door-ink px-4 py-2 font-sans text-[14px] font-semibold text-door-rice transition-colors hover:bg-door-wall-2 focus-visible:outline-door-ink"
+              className="inline-flex items-center gap-1.5 rounded-full bg-door-ink px-3.5 py-1.5 font-sans text-[13px] font-semibold text-door-rice sm:gap-2 sm:px-4 sm:py-2 sm:text-[14px] transition-colors hover:bg-door-wall-2 focus-visible:outline-door-ink"
             >
               {copied ? <Check size={15} /> : <Copy size={15} />}
               {copied ? "Copied" : "Copy code"}
@@ -357,7 +357,7 @@ const Coupon = ({ code, children }: { code?: string; children: React.ReactNode }
             <span className="sr-only" aria-live="polite">{copied ? `${code} copied` : ""}</span>
           </>
         ) : (
-          <span className="font-sans text-[14px] font-semibold">No code needed</span>
+          <span className="font-sans text-[13px] font-semibold sm:text-[14px]">No code needed</span>
         )}
       </div>
     </li>

@@ -84,7 +84,7 @@ const Profile = () => {
 
   if (!user) {
     return (
-      <div className="bg-emerald-950 pt-24 min-h-screen flex items-center justify-center text-cream">
+      <div className="bg-emerald-950 pt-16 md:pt-24 min-h-screen flex items-center justify-center text-cream">
         <div className="text-center px-5">
           <h1 className="font-display text-4xl">Your profile</h1>
           <p className="mt-3 text-mist">Please sign in to view your profile.</p>
@@ -96,7 +96,7 @@ const Profile = () => {
   const name = user.user_metadata?.full_name || "User";
 
   return (
-    <div className="bg-emerald-950 pt-24 min-h-screen text-cream">
+    <div className="bg-emerald-950 pt-16 md:pt-24 min-h-screen text-cream">
       <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-8 sm:pt-12 pb-24">
         {showOrderModal && (
           <ConfirmationModal

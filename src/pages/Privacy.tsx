@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 const Privacy: React.FC = () => {
   return (
-    <div className="bg-emerald-950 text-cream pt-24 min-h-screen">
+    <div className="bg-emerald-950 text-cream pt-16 md:pt-24 min-h-screen">
       <div className="px-4 py-12 mx-auto max-w-4xl sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">

@@ -326,8 +326,8 @@ const Home = () => {
       style={{ "--wall-min": "clamp(600px, calc(100svh - 230px), 690px)" } as CSSProperties}
     >
       {/* ───────── The doorway: green wall, thorana, packs on the threshold ───────── */}
-      <section className="relative z-10 bg-door-wall pt-24 text-door-paper">
-        <Thorana className="absolute inset-x-0 top-24" />
+      <section className="relative z-10 bg-door-wall pt-16 md:pt-24 text-door-paper">
+        <Thorana className="absolute inset-x-0 top-16 md:top-24" />
         <div className="relative mx-auto flex max-w-[90rem] flex-col px-5 sm:px-8 lg:px-[72px] xl:min-h-[var(--wall-min)] xl:flex-row xl:items-center">
           <div className="relative z-10 pb-6 pt-[27vw] sm:pb-12 sm:pt-36 xl:w-[30rem] xl:shrink-0 xl:pb-24 xl:pt-36">
             {/* on phones the logo is in the navbar instead */}

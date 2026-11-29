@@ -129,10 +129,10 @@ const Navbar = () => {
       >
         {/* Mobile Layout */}
         <div className="md:hidden px-4 sm:px-6">
-          <div className="flex justify-between items-center h-24">
+          <div className="flex justify-between items-center h-16">
             {/* phones: the logo badge sits in the bar (on larger screens it lives in the page) */}
             <Link to="/" aria-label="Devanagari, home" className="-ml-1 block rounded-md">
-              <img src={logoBadge} alt="" width={600} height={275} className="h-14 w-auto" />
+              <img src={logoBadge} alt="" width={600} height={275} className="h-10 w-auto" />
             </Link>
 
             <div className="flex items-center gap-1">

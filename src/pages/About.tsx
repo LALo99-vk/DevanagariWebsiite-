@@ -100,7 +100,7 @@ export default function About() {
 
   return (
     <div className="bg-emerald-950 text-cream">
-      <section className="pt-24">
+      <section className="pt-16 md:pt-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 py-14 lg:py-20 grid gap-10 lg:gap-14 lg:grid-cols-[22rem_1fr] lg:items-start">
           {/* Heading and actions */}
           <div>
