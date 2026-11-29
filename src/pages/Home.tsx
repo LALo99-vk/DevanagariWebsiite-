@@ -192,7 +192,6 @@ const Reviews = () => {
 
   if (count === 0) return null;
   const average = visibleReviews.reduce((s, r) => s + r.rating, 0) / count;
-  const r = visibleReviews[Math.min(active, count - 1)];
   const go = (i: number) => setActive((i + count) % count);
   return (
     <section
@@ -205,7 +204,11 @@ const Reviews = () => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHolding(false);
       }}
     >
-      <SectionRangoli className="-right-40 -top-40 h-[26rem] w-[26rem] sm:-right-32 sm:-top-32" tone="text-gold-400/[0.42]" />
+      {/* phones: a smaller, brighter rangoli tucked into the corner, clear of the heading */}
+      <SectionRangoli
+        className="-right-32 -top-28 h-[18rem] w-[18rem] sm:-right-32 sm:-top-32 sm:h-[26rem] sm:w-[26rem]"
+        tone="text-gold-300/[0.85] sm:text-gold-400/[0.42]"
+      />
       <div className="relative mx-auto grid max-w-[90rem] gap-12 px-5 py-24 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-[72px] lg:py-28">
         <div className="lg:col-span-4">
           <h2 id="reviews-heading">
@@ -227,33 +230,49 @@ const Reviews = () => {
         </div>
 
         <div className="lg:col-span-8">
-          {/* the review on stage */}
-          <figure className="relative min-h-[19rem] sm:min-h-[17rem]" aria-live={playing ? "off" : "polite"}>
+          {/* the review on stage: every review sits in the same grid cell, so the box is as
+              tall as the longest one and nothing below it moves; the active one cross-fades in */}
+          <div className="relative" aria-live={playing ? "off" : "polite"}>
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -left-1 -top-10 select-none text-[150px] leading-none text-door-marigold/80 sm:-left-3 sm:-top-14 sm:text-[190px]"
             >
               “
             </span>
-            <blockquote
-              key={r.name}
-              className="relative pt-12 text-[23px] italic leading-[1.45] motion-safe:animate-[rise_0.6s_cubic-bezier(0.25,1,0.5,1)_both] sm:pt-14 sm:text-[30px]"
-            >
-              {r.text}
-            </blockquote>
-            <figcaption key={`${r.name}-by`} className="mt-7 flex flex-wrap items-end gap-x-6 gap-y-2 motion-safe:animate-[rise_0.6s_0.08s_cubic-bezier(0.25,1,0.5,1)_both]">
-              <span className="font-script text-[52px] leading-[0.8] text-door-sand sm:text-[60px]">{r.name}</span>
-              <span className="flex items-center gap-2 pb-1">
-                <Stars value={r.rating} size={16} />
-                <span className="font-sans text-[13px] font-semibold tabular-nums text-door-paper/80">{r.rating}</span>
-                {r.product && (
-                  <span className="ml-2 rounded-full border border-door-sand/40 px-2.5 py-0.5 font-sans text-[12px] font-semibold text-door-sand">
-                    {r.product}
-                  </span>
-                )}
-              </span>
-            </figcaption>
-          </figure>
+            <div className="grid">
+              {visibleReviews.map((review, i) => {
+                const on = i === Math.min(active, count - 1);
+                return (
+                  <figure
+                    key={review.name}
+                    aria-hidden={!on}
+                    className={`col-start-1 row-start-1 transition-[opacity,transform,filter,visibility] ease-[cubic-bezier(0.25,1,0.5,1)] motion-reduce:transition-none ${
+                      // the old review leaves quickly, the next one arrives just after it
+                      on
+                        ? "visible translate-y-0 opacity-100 blur-0 delay-[280ms] duration-[900ms]"
+                        : "invisible -translate-y-1 opacity-0 blur-[3px] delay-0 duration-[380ms]"
+                    }`}
+                  >
+                    <blockquote className="relative pt-12 text-[23px] italic leading-[1.45] sm:pt-14 sm:text-[30px]">
+                      {review.text}
+                    </blockquote>
+                    <figcaption className="mt-7 flex flex-wrap items-end gap-x-6 gap-y-2">
+                      <span className="font-script text-[52px] leading-[0.8] text-door-sand sm:text-[60px]">{review.name}</span>
+                      <span className="flex items-center gap-2 pb-1">
+                        <Stars value={review.rating} size={16} />
+                        <span className="font-sans text-[13px] font-semibold tabular-nums text-door-paper/80">{review.rating}</span>
+                        {review.product && (
+                          <span className="ml-2 rounded-full border border-door-sand/40 px-2.5 py-0.5 font-sans text-[12px] font-semibold text-door-sand">
+                            {review.product}
+                          </span>
+                        )}
+                      </span>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          </div>
 
           {count > 1 && (
             <div className="mt-10 flex gap-3">
@@ -310,15 +329,16 @@ const Home = () => {
       <section className="relative z-10 bg-door-wall pt-24 text-door-paper">
         <Thorana className="absolute inset-x-0 top-24" />
         <div className="relative mx-auto flex max-w-[90rem] flex-col px-5 sm:px-8 lg:px-[72px] xl:min-h-[var(--wall-min)] xl:flex-row xl:items-center">
-          <div className="relative z-10 pb-12 pt-[27vw] sm:pt-36 xl:w-[30rem] xl:shrink-0 xl:pb-24 xl:pt-36">
+          <div className="relative z-10 pb-6 pt-[27vw] sm:pb-12 sm:pt-36 xl:w-[30rem] xl:shrink-0 xl:pb-24 xl:pt-36">
+            {/* on phones the logo is in the navbar instead */}
             <img
               src={logoBadge}
               alt="Devanagari"
               width={600}
               height={275}
-              className="w-[168px] sm:w-[200px]"
+              className="hidden w-[200px] md:block"
             />
-            <h1 className="mt-7 sm:mt-9">
+            <h1 className="md:mt-9">
               <span className="block text-[44px] uppercase leading-[1.02] tracking-[0.03em] text-door-sand sm:text-[58px]">
                 Celebrating
                 <br />
@@ -337,7 +357,7 @@ const Home = () => {
             </Link>
           </div>
 
-          <div className="-mx-5 flex justify-center sm:mx-0 xl:absolute xl:bottom-0 xl:right-[72px] xl:block">
+          <div className="-mx-5 -mt-8 flex justify-center sm:mx-0 sm:mt-0 xl:absolute xl:bottom-0 xl:right-[72px] xl:block">
             <HeroScene prices={prices} />
           </div>
         </div>

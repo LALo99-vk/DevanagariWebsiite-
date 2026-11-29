@@ -44,7 +44,7 @@ const Bubble = ({
 }) => (
   <div
     id={id}
-    className={`bubble-in max-w-[88%] sm:max-w-[75%] px-4 py-3 text-[15px] leading-[1.55] ${
+    className={`bubble-in max-w-[90%] sm:max-w-[75%] px-3.5 py-2.5 text-[14.5px] leading-[1.5] sm:px-4 sm:py-3 sm:text-[15px] sm:leading-[1.55] ${
       from === "shop"
         ? "self-start rounded-[18px] rounded-bl-md bg-emerald-800 text-cream"
         : "self-end rounded-[18px] rounded-br-md bg-gold-400 text-emerald-950"
@@ -189,29 +189,29 @@ const Contact = () => {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-gold-400/30 bg-emerald-950/60 px-4 py-3 text-[15px] text-cream placeholder:text-mist/70 transition-colors focus:border-gold-300 focus:outline-none";
+    "w-full rounded-xl border border-gold-400/30 bg-emerald-950/60 px-4 py-2.5 text-[15px] sm:py-3 text-cream placeholder:text-mist/70 transition-colors focus:border-gold-300 focus:outline-none";
 
   return (
     <div className="bg-emerald-950 text-cream">
       <section className="pt-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 py-10 lg:py-12 grid gap-10 lg:gap-16 lg:grid-cols-[24rem_1fr]">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 py-8 sm:py-10 lg:py-12 grid gap-8 sm:gap-10 lg:gap-16 lg:grid-cols-[24rem_1fr]">
           {/* How to reach us */}
           <div className="lg:pt-4">
-            <h1 className="font-display font-light animate-rise text-5xl sm:text-6xl lg:text-[4.25rem] leading-[1.02] tracking-[-0.025em]">
+            <h1 className="font-display font-light animate-rise text-[44px] sm:text-6xl lg:text-[4.25rem] leading-[1.02] tracking-[-0.025em]">
               Get in <span className="italic text-gold-400">Touch</span>
             </h1>
 
             <ul
-              className="animate-rise mt-10 space-y-5 text-[17px]"
+              className="animate-rise mt-6 space-y-3 text-[15px] sm:mt-10 sm:space-y-5 sm:text-[17px]"
               style={{ animationDelay: "0.08s" }}
             >
               <li>
                 <a
                   href="tel:+919964560622"
-                  className="group flex items-center gap-4 text-cream hover:text-gold-300 transition-colors"
+                  className="group flex items-center gap-3 sm:gap-4 text-cream hover:text-gold-300 transition-colors"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold-400/40 text-gold-300 transition-colors group-hover:bg-gold-400 group-hover:text-emerald-950">
-                    <Phone size={18} strokeWidth={1.6} />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold-400/40 text-gold-300 sm:h-11 sm:w-11 transition-colors group-hover:bg-gold-400 group-hover:text-emerald-950">
+                    <Phone size={16} strokeWidth={1.6} />
                   </span>
                   <span className="tabular-nums">9964560622</span>
                 </a>
@@ -219,19 +219,19 @@ const Contact = () => {
               <li>
                 <a
                   href="mailto:sreeshivanifoods@gmail.com"
-                  className="group flex items-center gap-4 text-cream hover:text-gold-300 transition-colors"
+                  className="group flex items-center gap-3 sm:gap-4 text-cream hover:text-gold-300 transition-colors"
                 >
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold-400/40 text-gold-300 transition-colors group-hover:bg-gold-400 group-hover:text-emerald-950">
-                    <Mail size={18} strokeWidth={1.6} />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold-400/40 text-gold-300 sm:h-11 sm:w-11 transition-colors group-hover:bg-gold-400 group-hover:text-emerald-950">
+                    <Mail size={16} strokeWidth={1.6} />
                   </span>
                   sreeshivanifoods@gmail.com
                 </a>
               </li>
-              <li className="flex items-start gap-4 text-mist">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold-400/40 text-gold-300">
-                  <MapPin size={18} strokeWidth={1.6} />
+              <li className="flex items-start gap-3 sm:gap-4 text-mist">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold-400/40 text-gold-300 sm:h-11 sm:w-11">
+                  <MapPin size={16} strokeWidth={1.6} />
                 </span>
-                <span className="pt-2.5 leading-relaxed">
+                <span className="pt-1.5 leading-relaxed sm:pt-2.5">
                   #5187/A-22, Maha Shankara Nilaya, Banashankari Layout, Davanagere 577004, Karnataka
                 </span>
               </li>
@@ -241,8 +241,8 @@ const Contact = () => {
           {/* The thread: natural height on phones, a fixed window on desktop */}
           <div className="flex flex-col overflow-hidden rounded-[14px] border border-gold-400/30 bg-emerald-900 lg:h-[min(46rem,calc(100svh-10.5rem))] lg:min-h-[34rem]">
             {/* Header */}
-            <div className="flex items-center gap-3 border-b border-gold-400/15 px-5 py-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald-950 ring-1 ring-gold-400/40">
+            <div className="flex items-center gap-3 border-b border-gold-400/15 px-4 py-3 sm:px-5 sm:py-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-950 ring-1 ring-gold-400/40 sm:h-11 sm:w-11">
                 <img src={logo} alt="" className="w-[80%] h-auto" />
               </span>
               <div className="min-w-0">
@@ -254,7 +254,7 @@ const Contact = () => {
             {/* Messages */}
             <div
               ref={threadRef}
-              className="thread-scroll relative flex flex-1 flex-col gap-3 px-5 py-5 lg:overflow-y-auto"
+              className="thread-scroll relative flex flex-1 flex-col gap-2.5 px-4 py-4 sm:gap-3 sm:px-5 sm:py-5 lg:overflow-y-auto"
               aria-live="polite"
             >
               {shown === 0 && <Typing />}
@@ -266,10 +266,10 @@ const Contact = () => {
               )}
               {shown === 1 && <Typing />}
               {shown >= 2 && (
-                <Bubble from="shop">
+                <Bubble from="shop" className="!max-w-full sm:!max-w-[75%]">
                   <p className="font-semibold">Business Hours</p>
-                  <dl className="mt-1.5 grid grid-cols-[auto_auto] gap-x-4 sm:gap-x-6 gap-y-1 text-[15px]">
-                    <dt className="text-mist">Monday - Friday:</dt>
+                  <dl className="mt-1.5 grid grid-cols-[auto_auto] gap-x-3 sm:gap-x-6 gap-y-1 text-[14px] sm:text-[15px]">
+                    <dt className="whitespace-nowrap text-mist">Monday - Friday:</dt>
                     <dd className="tabular-nums whitespace-nowrap">9:00 AM - 6:00 PM</dd>
                     <dt className="text-mist">Saturday:</dt>
                     <dd className="tabular-nums whitespace-nowrap">10:00 AM - 4:00 PM</dd>
@@ -356,8 +356,8 @@ const Contact = () => {
             </div>
 
             {/* Composer: always open, so a second message just continues the thread */}
-            <form onSubmit={handleSubmit} className="border-t border-gold-400/15 px-5 py-4 space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <form onSubmit={handleSubmit} className="border-t border-gold-400/15 px-4 py-3.5 space-y-2.5 sm:px-5 sm:py-4 sm:space-y-3">
+              <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="name" className="sr-only">Your Name *</label>
                   <input
@@ -415,7 +415,7 @@ const Contact = () => {
                   <span className="hidden sm:inline">Send Message</span>
                 </button>
               </div>
-              <p className="text-[13px] text-mist">
+              <p className="text-[12px] text-mist sm:text-[13px]">
                 By submitting this form, you agree to our{" "}
                 <Link to="/terms" className="text-gold-300 underline decoration-gold-400/40 hover:text-gold-200">
                   Terms and Conditions

@@ -5,8 +5,8 @@ import {
   Menu,
   X,
   ChevronDown,
-  ArrowLeft,
 } from "lucide-react";
+import logoBadge from "../assets/logo-badge.webp";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
@@ -130,17 +130,10 @@ const Navbar = () => {
         {/* Mobile Layout */}
         <div className="md:hidden px-4 sm:px-6">
           <div className="flex justify-between items-center h-24">
-            {location.pathname === "/" ? (
-              <span />
-            ) : (
-              <Link
-                to="/"
-                className="flex items-center gap-2 text-gold-200 hover:text-gold-100 transition-colors"
-              >
-                <ArrowLeft size={18} />
-                <span className="text-sm font-semibold tracking-wide">Home</span>
-              </Link>
-            )}
+            {/* phones: the logo badge sits in the bar (on larger screens it lives in the page) */}
+            <Link to="/" aria-label="Devanagari, home" className="-ml-1 block rounded-md">
+              <img src={logoBadge} alt="" width={600} height={275} className="h-14 w-auto" />
+            </Link>
 
             <div className="flex items-center gap-1">
               {cartButton}

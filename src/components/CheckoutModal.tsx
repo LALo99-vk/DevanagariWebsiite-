@@ -55,6 +55,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
   const [promoChecking, setPromoChecking] = useState(false);
   const [freeItem, setFreeItem] = useState<{ name: string; value: number } | null>(null);
   const [promoDescription, setPromoDescription] = useState("");
+  const [promoError, setPromoError] = useState("");
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<UserAddress | null>(
     null
@@ -185,13 +186,21 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const handlePromoCode = async () => {
-    if (!promoCode.trim()) {
-      showError("Invalid Code", "Please enter a promo code");
-      return;
+  /**
+   * Check a code with the server and apply it. Returns true when it was applied.
+   * Used by the Apply button, the Enter key, a tap on an offer, and Continue
+   * (so a code typed but never applied is not silently dropped).
+   */
+  const handlePromoCode = async (codeToApply: string = promoCode): Promise<boolean> => {
+    const code = codeToApply.trim();
+    if (!code) {
+      setPromoError("Enter a coupon code first.");
+      return false;
     }
-    if (promoChecking) return;
+    if (promoChecking) return false;
     setPromoChecking(true);
+    setPromoError("");
+    setPromoCode(code.toUpperCase());
 
     try {
       const response = await fetch(
@@ -202,7 +211,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            code: promoCode,
+            code,
             orderAmount: subtotal,
           }),
         }
@@ -216,17 +225,16 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
         setPromoDiscount(data.discountAmount || 0);
         setFreeItem(data.freeItem || null);
         setPromoDescription(data.description || "");
-        setPromoCode(String(data.code || promoCode).toUpperCase());
-        showSuccess("Promo Applied", `${data.description}`);
-      } else {
-        showError(
-          "Invalid Code",
-          data.error || "The promo code you entered is not valid"
-        );
+        setPromoCode(String(data.code || code).toUpperCase());
+        showSuccess("Coupon applied", `${data.description}`);
+        return true;
       }
+      setPromoError(data.error || "This coupon code isn't valid.");
+      return false;
     } catch (error) {
       console.error("Promo code validation error:", error);
-      showError("Error", "Failed to validate promo code. Please try again.");
+      setPromoError("Couldn't check this code. Please try again.");
+      return false;
     } finally {
       setPromoChecking(false);
     }
@@ -238,6 +246,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
     setFreeItem(null);
     setPromoDescription("");
     setPromoCode("");
+    setPromoError("");
   };
 
   // What the coupon is worth to the customer: money off plus the value of any free gift.
@@ -276,10 +285,13 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
     </div>
   ) : null;
 
-  const handleOfferSelect = (offer: any) => {
+  // Tapping an offer applies it straight away (it replaces any coupon already applied).
+  const handleOfferSelect = async (offer: any) => {
     if (offer.applicable) {
-      setPromoCode(offer.code);
       setShowOffersModal(false);
+      if (promoApplied && promoCode === String(offer.code).toUpperCase()) return;
+      if (promoApplied) removePromo();
+      await handlePromoCode(offer.code);
     } else {
       showError(
         "Not Applicable",
@@ -290,11 +302,23 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleContinue = () => {
+  // Back to step 1 (address, coupon) from the Pay step. Not while a payment is opening.
+  const goToAddress = () => {
+    if (paymentLoading) return;
+    setCurrentStep(1);
+  };
+
+  const handleContinue = async () => {
     if (currentStep === 1) {
       if (!selectedAddress) {
         showError("Address Required", "Please select a shipping address");
         return;
+      }
+      // A code was typed but Apply was never pressed: apply it now. If it is
+      // not valid, stay here so the shopper sees why (they can clear it and go on).
+      if (!promoApplied && promoCode.trim()) {
+        const applied = await handlePromoCode();
+        if (!applied) return;
       }
       setCurrentStep(2);
     }
@@ -482,7 +506,13 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
         {/* Progress Indicator */}
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gold-400/20">
           <div className="flex items-center justify-center space-x-4 sm:space-x-8">
-            <div className="flex items-center space-x-1 sm:space-x-2">
+            <button
+              type="button"
+              onClick={goToAddress}
+              disabled={currentStep === 1 || paymentLoading}
+              aria-label={currentStep > 1 ? "Go back to the Address step" : undefined}
+              className="group flex items-center space-x-1 sm:space-x-2 rounded-full disabled:cursor-default enabled:hover:opacity-90"
+            >
               <div
                 className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm ${
                   currentStep >= 1
@@ -499,11 +529,11 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
               <span
                 className={`text-xs sm:text-sm font-medium ${
                   currentStep >= 1 ? "text-cream" : "text-mist"
-                }`}
+                } ${currentStep > 1 ? "underline decoration-gold-400/40 underline-offset-4 group-enabled:group-hover:decoration-gold-400" : ""}`}
               >
                 Address
               </span>
-            </div>
+            </button>
             <div className="w-4 sm:w-8 h-0.5 bg-emerald-800"></div>
             <div className="flex items-center space-x-1 sm:space-x-2">
               <div
@@ -639,26 +669,83 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                   Coupon code
                 </span>
               </div>
-              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
-                <input
-                  type="text"
-                  value={promoCode}
-                  onChange={(e) => setPromoCode(e.target.value)}
-                  placeholder="Enter coupon code"
-                  className="flex-1 px-3 py-2 text-sm border border-gold-400/30 rounded-lg focus:ring-2 focus:ring-gold-400 bg-emerald-950 text-cream placeholder:text-mist/60 focus:border-transparent"
-                  disabled={promoApplied}
-                />
-                <button
-                  onClick={handlePromoCode}
-                  disabled={promoApplied || promoChecking || !promoCode.trim()}
-                  className="px-3 sm:px-4 py-2 bg-gold-400 text-emerald-950 text-sm rounded-full hover:bg-gold-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              {promoApplied ? (
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-300/30 bg-emerald-300/[0.07] px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-300">
+                      <Check size={15} className="shrink-0" />
+                      {promoCode} applied
+                    </p>
+                    {couponSavings > 0 && (
+                      <p className="mt-0.5 text-xs text-mist">
+                        You save ₹{couponSavings.toFixed(2)}
+                        {freeItem ? ` (includes a free ${freeItem.name})` : ""}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removePromo}
+                    className="shrink-0 rounded-full border border-gold-400/30 px-3 py-1.5 text-xs font-semibold text-cream transition-colors hover:border-[#F0A08C]/60 hover:text-[#F0A08C]"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <form
+                  className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handlePromoCode();
+                  }}
                 >
-                  {promoApplied ? "Applied" : promoChecking ? "Checking…" : "Apply"}
-                </button>
-              </div>
+                  <div className="relative flex-1">
+                    <input
+                      type="text"
+                      value={promoCode}
+                      onChange={(e) => {
+                        setPromoCode(e.target.value.toUpperCase());
+                        setPromoError("");
+                      }}
+                      placeholder="Enter coupon code"
+                      aria-label="Coupon code"
+                      aria-invalid={Boolean(promoError)}
+                      aria-describedby="coupon-hint"
+                      autoCapitalize="characters"
+                      className={`w-full px-3 py-2 pr-9 text-sm border rounded-lg focus:ring-2 focus:ring-gold-400 bg-emerald-950 text-cream placeholder:text-mist/60 focus:border-transparent ${
+                        promoError ? "border-[#F0A08C]/70" : "border-gold-400/30"
+                      }`}
+                    />
+                    {promoCode && (
+                      <button
+                        type="button"
+                        onClick={removePromo}
+                        aria-label="Clear coupon code"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-full text-mist transition-colors hover:bg-gold-400/10 hover:text-cream"
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={promoChecking || !promoCode.trim()}
+                    className="px-3 sm:px-4 py-2 bg-gold-400 text-emerald-950 text-sm rounded-full hover:bg-gold-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    {promoChecking ? "Checking…" : "Apply"}
+                  </button>
+                </form>
+              )}
+              <p id="coupon-hint" aria-live="polite" className="empty:hidden mt-2 text-xs">
+                {promoError ? (
+                  <span className="text-[#F0A08C]">{promoError}</span>
+                ) : !promoApplied && promoCode.trim() && !promoChecking ? (
+                  <span className="text-gold-200">Not applied yet. Tap Apply, or it will be applied when you continue.</span>
+                ) : null}
+              </p>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mt-2 space-y-1 sm:space-y-0">
                 <span className="text-xs sm:text-sm text-mist">
-                  {offers.length} coupons available
+                  {offers.length} {offers.length === 1 ? "coupon" : "coupons"} available
                 </span>
                 <button
                   onClick={() => setShowOffersModal(true)}
@@ -780,10 +867,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
             {/* Continue Button */}
             <button
               onClick={handleContinue}
-              disabled={!selectedAddress}
+              disabled={!selectedAddress || promoChecking}
               className="w-full bg-gold-400 text-emerald-950 py-3 sm:py-4 rounded-full font-semibold hover:bg-gold-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center space-x-2 text-sm sm:text-base"
             >
-              <span>Continue</span>
+              <span>{promoChecking ? "Checking coupon…" : "Continue"}</span>
               <ArrowRight size={16} className="sm:w-5 sm:h-5" />
             </button>
           </div>
@@ -832,9 +919,19 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
             {/* Selected Address */}
             {selectedAddress && (
               <div className="bg-gold-400/10 rounded-lg p-3 sm:p-4">
-                <h4 className="font-semibold text-cream mb-2 text-sm sm:text-base">
-                  Delivery Address
-                </h4>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <h4 className="font-semibold text-cream text-sm sm:text-base">
+                    Delivery Address
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={goToAddress}
+                    disabled={paymentLoading}
+                    className="shrink-0 rounded-full border border-gold-400/30 px-3 py-1.5 text-xs font-semibold text-cream transition-colors hover:border-gold-400 hover:text-gold-200 disabled:opacity-50"
+                  >
+                    Change
+                  </button>
+                </div>
                 <div className="text-xs sm:text-sm text-mist space-y-1">
                   <p className="font-medium">{selectedAddress.name}</p>
                   <p className="break-words">
@@ -876,7 +973,8 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
 
             {/* Back Button */}
             <button
-              onClick={() => setCurrentStep(1)}
+              onClick={goToAddress}
+              disabled={paymentLoading}
               className="w-full text-cream py-2 font-medium hover:bg-gold-400/5 rounded-lg transition-colors text-sm sm:text-base"
             >
               ← Back to Address
@@ -979,7 +1077,9 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
                       </p>
                       {offer.applicable && (
                         <span className="text-xs text-cream font-medium">
-                          Click to apply →
+                          {promoApplied && promoCode === String(offer.code).toUpperCase()
+                            ? "Applied ✓"
+                            : "Tap to apply →"}
                         </span>
                       )}
                     </div>

@@ -3,6 +3,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useAuth } from "./AuthContext";
@@ -12,6 +13,7 @@ type CartContextValue = {
   items: CartItem[];
   totalItems: number;
   totalPrice: number;
+  /** True only while the cart is first loaded for a user, not on every change. */
   loading: boolean;
   addItem: (
     productData: {
@@ -32,6 +34,12 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
+/**
+ * Cart changes are optimistic: the screen updates the moment the shopper taps,
+ * and the database is told in the background. If the save fails, the cart is
+ * reloaded from the database so the screen goes back to the truth, and the
+ * error is passed on so the page can say so.
+ */
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -39,32 +47,87 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   const [items, setItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const refreshCart = async () => {
+  // Quantity saves, one queue per cart item. Tapping + five times quickly
+  // should not send five racing requests that can land out of order: while a
+  // save is running, later taps only update `pendingQty`, and when the save
+  // finishes the latest wanted number is sent (once).
+  const pendingQty = useRef(new Map<string, number>());
+  const saving = useRef(new Set<string>());
+  const removed = useRef(new Set<string>());
+
+  /** Load the cart from the database. Only the first load shows the spinner. */
+  const loadCart = async (showSpinner: boolean) => {
     if (!user) {
       setItems([]);
       return;
     }
 
-    setLoading(true);
+    if (showSpinner) setLoading(true);
     try {
-      const cartItems = await cartService.getCartItems(user.id);
-      setItems(cartItems);
+      setItems(await cartService.getCartItems(user.id));
     } catch (error) {
       console.error("Error fetching cart items:", error);
     } finally {
-      setLoading(false);
+      if (showSpinner) setLoading(false);
     }
   };
 
+  const refreshCart = () => loadCart(false);
+
   useEffect(() => {
-    refreshCart();
+    loadCart(true);
   }, [user]);
 
-  // changed here
+  const saveQty = async (cartItemId: string) => {
+    if (saving.current.has(cartItemId)) return; // the running save will pick it up
+    saving.current.add(cartItemId);
+    try {
+      while (pendingQty.current.has(cartItemId)) {
+        const quantity = pendingQty.current.get(cartItemId)!;
+        pendingQty.current.delete(cartItemId);
+        await cartService.updateCartItemQuantity(cartItemId, quantity);
+      }
+    } catch (error) {
+      pendingQty.current.delete(cartItemId);
+      // the item was removed while a save was running: nothing to report
+      if (removed.current.has(cartItemId)) return;
+      await refreshCart();
+      throw error;
+    } finally {
+      saving.current.delete(cartItemId);
+    }
+  };
+
+  const updateQty = async (cartItemId: string, quantity: number) => {
+    if (quantity <= 0) {
+      await removeItem(cartItemId);
+      return;
+    }
+
+    setItems((prev) =>
+      prev.map((i) => (i.id === cartItemId ? { ...i, quantity } : i))
+    );
+    pendingQty.current.set(cartItemId, quantity);
+    await saveQty(cartItemId);
+  };
+
+  const removeItem = async (cartItemId: string) => {
+    removed.current.add(cartItemId);
+    pendingQty.current.delete(cartItemId);
+    setItems((prev) => prev.filter((i) => i.id !== cartItemId));
+    try {
+      await cartService.removeFromCart(cartItemId);
+    } catch (error) {
+      console.error("Error removing cart item:", error);
+      removed.current.delete(cartItemId);
+      await refreshCart();
+      throw error;
+    }
+  };
 
   const addItem = async (
     productData: {
-      id: string; // ✅ product_id must be passed here
+      id: string; // product_id
       name: string;
       weight: number;
       price: number;
@@ -75,51 +138,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   ) => {
     if (!user) throw new Error("User must be logged in to add items to cart");
 
-    // 🔍 Find if product already in cart
     const existing = items.find((i) => i.product_id === productData.id);
-
     if (existing) {
       await updateQty(existing.id, existing.quantity + quantity);
-    } else {
-      await cartService.addToCart(user.id, productData, quantity);
-    }
-
-    await refreshCart();
-  };
-
-  const updateQty = async (cartItemId: string, quantity: number) => {
-    console.log("🔵 CartContext.updateQty called with:", {
-      cartItemId,
-      quantity,
-    });
-
-    if (quantity <= 0) {
-      console.log("Quantity is 0 or negative, removing item instead");
-      await removeItem(cartItemId);
       return;
     }
 
-    try {
-      console.log("🟡 Calling cartService.updateCartItemQuantity...");
-      await cartService.updateCartItemQuantity(cartItemId, quantity);
-      console.log("🟢 Successfully updated quantity, refreshing cart...");
-      await refreshCart();
-      console.log("🟢 Cart refresh completed");
-    } catch (error) {
-      console.error("🔴 Error updating cart item quantity:", error);
-      // Note: Error notifications should be handled by the component using the cart
-      throw error;
-    }
-  };
-
-  const removeItem = async (cartItemId: string) => {
-    try {
-      await cartService.removeFromCart(cartItemId);
-      await refreshCart();
-    } catch (error) {
-      console.error("Error removing cart item:", error);
-      throw error;
-    }
+    // a new row needs its id from the database, so wait for it, then reload quietly
+    await cartService.addToCart(user.id, productData, quantity);
+    await refreshCart();
   };
 
   const clearCart = async () => {

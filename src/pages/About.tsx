@@ -1,73 +1,33 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Mail, Phone, ShoppingBag } from "lucide-react";
-import { ingredients } from "../data/ingredients";
+import { ArrowRight, Mail, Phone, ShoppingBag } from "lucide-react";
 import { useInView } from "../components/Rangoli";
 
 const delay = (seconds: number) => ({ ["--d" as string]: `${seconds}s` }) as CSSProperties;
 
 /**
  * The About page, read like the information panel on the back of the pouch.
+ * It speaks for the company: its products by name, then who makes them. Product facts
+ * (ingredients, promises) live on Shop.
  */
 export default function About() {
   const [panelRef, printed] = useInView<HTMLDListElement>("0px");
 
   const rows: { label: string; value: ReactNode }[] = [
     {
-      label: "Product",
+      // the company's products, by name only (their ingredients and promises live on Shop)
+      label: "Products",
       value: (
-        <div>
-          <span className="font-display font-light text-[1.75rem] leading-tight text-cream">
-            Devanagari Health Mix
-          </span>
-          <p className="mt-1 text-[13px] font-semibold tracking-[0.06em] text-gold-300">
-            HIGH PROTEIN MALT POWDER
-          </p>
-        </div>
-      ),
-    },
-    {
-      label: "Ingredients",
-      value: (
-        <div>
-          <p className="flex items-baseline gap-3">
-            <span className="font-display font-light text-[3.5rem] leading-none text-gold-400 tabular-nums">
-              21
-            </span>
-            <span className="font-display font-light text-[1.4rem] text-cream">
-              Natural Ingredients
-            </span>
-          </p>
-          <p className="mt-3 text-[15px] leading-[1.9] text-cream">
-          {ingredients.map((item, i) => (
-            <span key={item.name}>
-              <span className="transition-colors duration-200 hover:text-gold-300">
-                {item.name}
-              </span>
-              {i < ingredients.length - 1 ? ", " : "."}
-            </span>
-          ))}
-          </p>
-        </div>
-      ),
-    },
-    {
-      // the claims printed on the pack, word for word
-      label: "Goodness",
-      value: (
-        <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2 text-[15px] text-cream">
+        <ul className="space-y-4">
           {[
-            "22g Protein in 100g",
-            "No added preservatives",
-            "No artificial flavours",
-            "Zero sugar",
-            "Zero cholesterol",
-            "Zero trans fat",
-            "Suitable for all ages",
-          ].map((claim) => (
-            <li key={claim} className="flex items-center gap-2.5">
-              <Check size={15} strokeWidth={2.2} className="shrink-0 text-gold-400" />
-              {claim}
+            { name: "Devanagari Health Mix", line: "HIGH PROTEIN MALT POWDER" },
+            { name: "Devanagari Ennegayi Premix", line: "READY TO COOK" },
+          ].map((product) => (
+            <li key={product.name}>
+              <span className="font-display font-light text-[1.6rem] leading-tight text-cream">
+                {product.name}
+              </span>
+              <p className="mt-1 text-[13px] font-semibold tracking-[0.06em] text-gold-300">{product.line}</p>
             </li>
           ))}
         </ul>

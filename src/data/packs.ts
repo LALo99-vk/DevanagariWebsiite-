@@ -101,7 +101,10 @@ export function formatWeight(grams: number | null | undefined): string {
 }
 
 export const formatRupees = (amount: number) =>
-  `₹${Number.isInteger(amount) ? amount : amount.toFixed(2)}`;
+  `₹${amount.toLocaleString("en-IN", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 /** "Devanagari Health Mix 900g" → "Devanagari Health Mix" (the size is shown separately). */
 export const nameWithoutWeight = (name: string) =>
