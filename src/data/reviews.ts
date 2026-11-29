@@ -5,9 +5,9 @@
  * the customer's permission). They show everywhere, and once there is at least
  * one, the samples below are never used.
  *
- * Sample reviews: the placeholder text from the client's mockup (Web.pdf). They
- * are NOT real customers, so they only show on local dev and Vercel preview
- * deployments, never on the live store. Delete them once real reviews arrive.
+ * Sample reviews: the text from the client's mockup (Web.pdf). Published on the
+ * live store at the client's request (2026-11-29). Replace them once real
+ * reviews arrive.
  */
 export type Review = {
   name: string;
@@ -45,7 +45,4 @@ export const sampleReviews: Review[] = [
   },
 ];
 
-/** Samples are allowed everywhere except the production build on Vercel. */
-const isLiveStore = import.meta.env.PROD && import.meta.env.VITE_VERCEL_ENV !== "preview";
-
-export const visibleReviews: Review[] = reviews.length > 0 ? reviews : isLiveStore ? [] : sampleReviews;
+export const visibleReviews: Review[] = reviews.length > 0 ? reviews : sampleReviews;
