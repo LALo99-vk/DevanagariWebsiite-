@@ -266,8 +266,8 @@ const Shelf = ({ products, wide = false }: { products: ShelfProduct[]; wide?: bo
 
 /** The page shell: the Shop's short garland across the top of the green wall. */
 const CartPage = ({ children }: { children: React.ReactNode }) => (
-  <div className="relative bg-door-wall pt-16 md:pt-24 font-sans text-door-paper">
-    <Thorana size="short" className="absolute inset-x-0 top-16 md:top-24" />
+  <div className="relative bg-door-wall pt-20 md:pt-24 font-sans text-door-paper">
+    <Thorana size="short" className="absolute inset-x-0 top-20 md:top-24" />
     {children}
   </div>
 );
@@ -342,7 +342,7 @@ const Cart = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-door-wall pt-16 md:pt-24">
+      <div className="flex min-h-screen items-center justify-center bg-door-wall pt-20 md:pt-24">
         <div className="text-center">
           <div className="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-2 border-door-sand/25 border-t-door-sand" />
           <p className="font-lora text-[16px] text-door-paper">Loading your basket…</p>

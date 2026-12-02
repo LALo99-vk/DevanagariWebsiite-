@@ -13,6 +13,9 @@ export default {
         lora: ['Lora', 'Georgia', 'serif'],
         script: ['"Mrs Saint Delafield"', 'cursive'],
         italiana: ['Italiana', 'Georgia', 'serif'],
+        // reviews written in Kannada or Telugu (Honest Reviews guest register)
+        kannada: ['"Noto Serif Kannada"', 'Lora', 'serif'],
+        telugu: ['"Noto Serif Telugu"', 'Lora', 'serif'],
       },
       colors: {
         primary: '#14402E',

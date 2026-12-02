@@ -119,6 +119,18 @@
         ],
         "createdAt": "2026-11-28T19:27:59.722Z",
         "reason": "Claude: pre-existing PDF invoice HTML (html2canvas), same as the server email templates"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "noto serif kannada",
+        "createdAt": "2026-12-02T19:15:17.996Z",
+        "reason": "user confirmed 2026-12-03: Kannada/Telugu reviews shown in the original with a proper script font"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "noto serif telugu",
+        "createdAt": "2026-12-02T19:15:18.022Z",
+        "reason": "user confirmed 2026-12-03: Kannada/Telugu reviews shown in the original with a proper script font"
       }
     ]
   }

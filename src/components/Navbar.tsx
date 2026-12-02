@@ -6,7 +6,7 @@ import {
   X,
   ChevronDown,
 } from "lucide-react";
-import logoBadge from "../assets/logo-badge.webp";
+import logoBadge from "../assets/logo-devanagari.webp";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useAdmin } from "../context/AdminContext";
@@ -129,10 +129,10 @@ const Navbar = () => {
       >
         {/* Mobile Layout */}
         <div className="md:hidden px-4 sm:px-6">
-          <div className="flex justify-between items-center h-16">
+          <div className="flex justify-between items-center h-20">
             {/* phones: the logo badge sits in the bar (on larger screens it lives in the page) */}
             <Link to="/" aria-label="Devanagari, home" className="-ml-1 block rounded-md">
-              <img src={logoBadge} alt="" width={600} height={275} className="h-10 w-auto" />
+              <img src={logoBadge} alt="" width={1200} height={611} className="h-[68px] w-auto" />
             </Link>
 
             <div className="flex items-center gap-1">

@@ -15,7 +15,7 @@ import { useNotification } from "../context/NotificationContext";
 import { addressService, UserAddress } from "../services/supabase";
 import { supabase } from "../lib/supabaseClient";
 import razorpayService from "../services/razorpay";
-import logo from "../assets/sreeshivanilogo.png";
+import logo from "../assets/logo-devanagari.webp";
 import placeholderImg from "../assets/shop/ingredients.png";
 
 interface CheckoutModalProps {
@@ -490,7 +490,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-6 border-b border-gold-400/20">
           <div className="flex items-center space-x-2 sm:space-x-3">
-            <img src={logo} alt="Logo" className="h-6 w-6 sm:h-8 sm:w-8" />
+            <img src={logo} alt="Logo" className="h-7 w-auto sm:h-9" />
             <h2 className="text-lg sm:text-xl font-display font-semibold text-cream">
               Devanagari
             </h2>

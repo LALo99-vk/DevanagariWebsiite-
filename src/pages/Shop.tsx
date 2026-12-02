@@ -177,7 +177,7 @@ const Shop = () => {
 
   if (loading) {
     return (
-      <div className="bg-door-wall pt-16 md:pt-24 min-h-screen flex items-center justify-center">
+      <div className="bg-door-wall pt-20 md:pt-24 min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-2 border-door-sand/25 border-t-door-sand"></div>
           <p className="font-lora text-[16px] text-door-paper">Loading products…</p>
@@ -192,7 +192,7 @@ const Shop = () => {
     (!databaseStatus.isConnected || !databaseStatus.tablesExist)
   ) {
     return (
-      <div className="bg-emerald-950 pt-16 md:pt-24 min-h-screen">
+      <div className="bg-emerald-950 pt-20 md:pt-24 min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="panel p-8">
             <div className="flex items-center mb-4">
@@ -246,8 +246,8 @@ const Shop = () => {
   return (
     <div className="bg-door-wall font-lora text-door-paper">
       {/* ───────── The range, each pack on its own threshold ───────── */}
-      <section className="relative pt-16 md:pt-24">
-        <Thorana size="short" className="absolute inset-x-0 top-16 md:top-24" />
+      <section className="relative pt-20 md:pt-24">
+        <Thorana size="short" className="absolute inset-x-0 top-20 md:top-24" />
         <div className="mx-auto max-w-[90rem] px-5 pb-20 pt-32 sm:px-8 sm:pt-36 lg:px-14">
           <h1 className="sr-only">Shop Devanagari products</h1>
           {sortedProducts.length > 0 ? (

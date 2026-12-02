@@ -1,14 +1,13 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Star } from "lucide-react";
-import logoBadge from "../assets/logo-badge.webp";
+import { ArrowRight, Check } from "lucide-react";
+import logoBadge from "../assets/logo-devanagari.webp";
 import stones from "../assets/home/stones.webp";
 import ennegayiBack from "../assets/packs/ennegayi-premix-back.webp";
 import { Thorana, RiceLine } from "../components/doorway/Thorana";
 import { NewRibbon } from "../components/doorway/NewRibbon";
 import { PACKS, PRODUCT_LINES, packKeyFor, formatRupees, formatWeight, type PackKey } from "../data/packs";
-import { visibleReviews } from "../data/reviews";
-import { SectionRangoli } from "../components/Rangoli";
+import { ReviewRail } from "../components/doorway/ReviewRail";
 import { supabase } from "../lib/supabaseClient";
 
 /*
@@ -149,147 +148,6 @@ const HeroScene = ({ prices }: { prices: Prices }) => (
   </div>
 );
 
-const Stars = ({ value, size = 18 }: { value: number; size?: number }) => (
-  <span className="inline-flex items-center gap-0.5" aria-hidden="true">
-    {[0, 1, 2, 3, 4].map((i) => {
-      const fill = Math.max(0, Math.min(1, value - i));
-      return (
-        <span key={i} className="relative inline-block" style={{ width: size, height: size }}>
-          <Star size={size} strokeWidth={1.4} className="absolute inset-0 text-door-marigold" />
-          <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-            <Star size={size} strokeWidth={1.4} className="fill-door-marigold text-door-marigold" />
-          </span>
-        </span>
-      );
-    })}
-  </span>
-);
-
-const REVIEW_INTERVAL_MS = 7000;
-
-const Reviews = () => {
-  const [active, setActive] = useState(0);
-  const [holding, setHolding] = useState(false); // pointer over or focus inside
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const count = visibleReviews.length;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduceMotion(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  const playing = count > 1 && !holding && !reduceMotion;
-
-  // advance on a timer; it restarts whenever the review changes (arrows included)
-  useEffect(() => {
-    if (!playing) return;
-    const id = window.setTimeout(() => setActive((i) => (i + 1) % count), REVIEW_INTERVAL_MS);
-    return () => window.clearTimeout(id);
-  }, [playing, active, count]);
-
-  if (count === 0) return null;
-  const average = visibleReviews.reduce((s, r) => s + r.rating, 0) / count;
-  const go = (i: number) => setActive((i + count) % count);
-  return (
-    <section
-      className="relative overflow-hidden bg-door-wall text-door-paper"
-      aria-labelledby="reviews-heading"
-      onPointerEnter={() => setHolding(true)}
-      onPointerLeave={() => setHolding(false)}
-      onFocus={() => setHolding(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHolding(false);
-      }}
-    >
-      {/* phones: a smaller, brighter rangoli tucked into the corner, clear of the heading */}
-      <SectionRangoli
-        className="-right-32 -top-28 h-[18rem] w-[18rem] sm:-right-32 sm:-top-32 sm:h-[26rem] sm:w-[26rem]"
-        tone="text-gold-300/[0.85] sm:text-gold-400/[0.42]"
-      />
-      <div className="relative mx-auto grid max-w-[90rem] gap-12 px-5 py-24 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-[72px] lg:py-28">
-        <div className="lg:col-span-4">
-          <h2 id="reviews-heading">
-            <span className="block text-[40px] uppercase leading-[1.02] tracking-[0.03em] text-door-sand sm:text-[54px]">
-              Honest
-              <br className="hidden lg:block" /> Reviews
-            </span>
-            <span className="mt-2 block text-[24px] italic sm:text-[28px]">by our beloved customers</span>
-          </h2>
-          <p className="mt-8 flex items-center gap-4">
-            <span className="text-[56px] leading-none tabular-nums text-door-marigold-2">{average.toFixed(1)}</span>
-            <span>
-              <Stars value={average} size={22} />
-              <span className="mt-1 block font-sans text-[13px] text-door-paper/70">
-                from {count} {count === 1 ? "review" : "reviews"}
-              </span>
-            </span>
-          </p>
-        </div>
-
-        <div className="lg:col-span-8">
-          {/* the review on stage: every review sits in the same grid cell, so the box is as
-              tall as the longest one and nothing below it moves; the active one cross-fades in */}
-          <div className="relative" aria-live={playing ? "off" : "polite"}>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-1 -top-10 select-none text-[150px] leading-none text-door-marigold/80 sm:-left-3 sm:-top-14 sm:text-[190px]"
-            >
-              “
-            </span>
-            <div className="grid">
-              {visibleReviews.map((review, i) => {
-                const on = i === Math.min(active, count - 1);
-                return (
-                  <figure
-                    key={review.name}
-                    aria-hidden={!on}
-                    className={`col-start-1 row-start-1 transition-[opacity,transform,filter,visibility] ease-[cubic-bezier(0.25,1,0.5,1)] motion-reduce:transition-none ${
-                      // the old review leaves quickly, the next one arrives just after it
-                      on
-                        ? "visible translate-y-0 opacity-100 blur-0 delay-[280ms] duration-[900ms]"
-                        : "invisible -translate-y-1 opacity-0 blur-[3px] delay-0 duration-[380ms]"
-                    }`}
-                  >
-                    <blockquote className="relative pt-12 text-[23px] italic leading-[1.45] sm:pt-14 sm:text-[30px]">
-                      {review.text}
-                    </blockquote>
-                    <figcaption className="mt-7 flex flex-wrap items-end gap-x-6 gap-y-2">
-                      <span className="font-script text-[52px] leading-[0.8] text-door-sand sm:text-[60px]">{review.name}</span>
-                      <span className="flex items-center gap-2 pb-1">
-                        <Stars value={review.rating} size={16} />
-                        <span className="font-sans text-[13px] font-semibold tabular-nums text-door-paper/80">{review.rating}</span>
-                        {review.product && (
-                          <span className="ml-2 rounded-full border border-door-sand/40 px-2.5 py-0.5 font-sans text-[12px] font-semibold text-door-sand">
-                            {review.product}
-                          </span>
-                        )}
-                      </span>
-                    </figcaption>
-                  </figure>
-                );
-              })}
-            </div>
-          </div>
-
-          {count > 1 && (
-            <div className="mt-10 flex gap-3">
-              <button type="button" onClick={() => go(active - 1)} aria-label="Previous review" className="grid h-11 w-11 place-items-center rounded-full border border-door-paper/30 text-door-paper/85 transition-colors hover:border-door-sand hover:text-door-sand focus-visible:outline-door-sand">
-                <ArrowRight size={17} className="rotate-180" />
-              </button>
-              <button type="button" onClick={() => go(active + 1)} aria-label="Next review" className="grid h-11 w-11 place-items-center rounded-full border border-door-paper/30 text-door-paper/85 transition-colors hover:border-door-sand hover:text-door-sand focus-visible:outline-door-sand">
-                <ArrowRight size={17} />
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-};
-
 const NewArrivalSeal = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 120 120" className={className} aria-hidden="true" focusable="false">
     <defs>
@@ -326,17 +184,17 @@ const Home = () => {
       style={{ "--wall-min": "clamp(600px, calc(100svh - 230px), 690px)" } as CSSProperties}
     >
       {/* ───────── The doorway: green wall, thorana, packs on the threshold ───────── */}
-      <section className="relative z-10 bg-door-wall pt-16 md:pt-24 text-door-paper">
-        <Thorana className="absolute inset-x-0 top-16 md:top-24" />
+      <section className="relative z-10 bg-door-wall pt-20 md:pt-24 text-door-paper">
+        <Thorana className="absolute inset-x-0 top-20 md:top-24" />
         <div className="relative mx-auto flex max-w-[90rem] flex-col px-5 sm:px-8 lg:px-[72px] xl:min-h-[var(--wall-min)] xl:flex-row xl:items-center">
           <div className="relative z-10 pb-6 pt-[27vw] sm:pb-12 sm:pt-36 xl:w-[30rem] xl:shrink-0 xl:pb-24 xl:pt-36">
             {/* on phones the logo is in the navbar instead */}
             <img
               src={logoBadge}
               alt="Devanagari"
-              width={600}
-              height={275}
-              className="hidden w-[200px] md:block"
+              width={1200}
+              height={611}
+              className="hidden w-[280px] md:block xl:w-[320px]"
             />
             <h1 className="md:mt-9">
               <span className="block text-[44px] uppercase leading-[1.02] tracking-[0.03em] text-door-sand sm:text-[58px]">
@@ -452,7 +310,8 @@ const Home = () => {
         </div>
       </section>
 
-      <Reviews />
+      {/* ───────── Honest Reviews: letters on a rail ───────── */}
+      <ReviewRail />
 
       {/* ───────── Close: back on the floor ───────── */}
       <section className="pb-24 pt-10 text-center lg:pb-28">

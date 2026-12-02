@@ -451,7 +451,7 @@ const Settings = () => {
 
   if (!user) {
     return (
-      <div className="bg-emerald-950 pt-16 md:pt-24 min-h-screen flex items-center justify-center text-cream">
+      <div className="bg-emerald-950 pt-20 md:pt-24 min-h-screen flex items-center justify-center text-cream">
         <div className="text-center px-5">
           <h1 className="font-display text-4xl">Settings</h1>
           <p className="mt-3 text-mist">Please sign in to view settings.</p>
@@ -466,7 +466,7 @@ const Settings = () => {
   ] as const;
 
   return (
-    <div className="bg-emerald-950 pt-16 md:pt-24 min-h-screen text-cream">
+    <div className="bg-emerald-950 pt-20 md:pt-24 min-h-screen text-cream">
       <div className="mx-auto max-w-4xl px-5 sm:px-8 pt-8 sm:pt-12 pb-24">
         <BackButton text="Back to Profile" tone="dark" />
         <div className="mt-6 sm:mt-8 mb-8">

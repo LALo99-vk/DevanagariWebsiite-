@@ -98,7 +98,7 @@ const OrderStatus: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-emerald-950 text-cream pt-16 md:pt-24 min-h-screen">
+      <div className="bg-emerald-950 text-cream pt-20 md:pt-24 min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-center justify-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold-400"></div>
@@ -111,7 +111,7 @@ const OrderStatus: React.FC = () => {
 
   if (error || !order) {
     return (
-      <div className="bg-emerald-950 text-cream pt-16 md:pt-24 min-h-screen">
+      <div className="bg-emerald-950 text-cream pt-20 md:pt-24 min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center">
             <XCircle className="mx-auto h-16 w-16 text-[#F0A08C] mb-4" />
@@ -132,7 +132,7 @@ const OrderStatus: React.FC = () => {
   }
 
   return (
-    <div className="bg-emerald-950 text-cream pt-16 md:pt-24 min-h-screen">
+    <div className="bg-emerald-950 text-cream pt-20 md:pt-24 min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header */}
         <div className="mb-8">
