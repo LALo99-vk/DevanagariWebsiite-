@@ -534,8 +534,18 @@ async function finalizeCheckout(razorpayOrderId, paymentId, { expectedUserId, si
   }
 
   const savedOrder = await loadOrderWithItems(orderId);
-  sendOrderConfirmationEmail(session.email, savedOrder).catch((e) =>
-    console.error('❌ Failed to send confirmation email:', e.message)
+  // Wait for the emails (bounded): on Vercel the function can be frozen as soon as
+  // the response is sent, which would drop mail sent in the background.
+  await withTimeout(
+    Promise.allSettled([
+      sendOrderConfirmationEmail(session.email, savedOrder).catch((e) =>
+        console.error('❌ Failed to send confirmation email:', e.message)
+      ),
+      sendNewOrderAlert(savedOrder, session.email).catch((e) =>
+        console.error('❌ Failed to send new-order email to the shop:', e.message)
+      ),
+    ]),
+    EMAIL_WAIT_MS
   );
   return savedOrder;
 }
@@ -970,22 +980,136 @@ app.post('/api/promo/validate', limitPromo, requireSupabase, async (req, res) =>
 // -----------------------------------------------------------------------------
 // Email
 // -----------------------------------------------------------------------------
+const EMAIL_WAIT_MS = 8000;
+// Where new-order emails go; the shop's own address unless set otherwise.
+const ORDER_ALERT_EMAIL = process.env.ORDER_ALERT_EMAIL || 'sreeshivanifoods@gmail.com';
+
+function withTimeout(promise, ms) {
+  return Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))]);
+}
+
+let mailer = null;
+function getMailer() {
+  if (!nodemailer || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
+  if (!mailer) {
+    mailer = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: Number(process.env.SMTP_PORT || 587),
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    });
+  }
+  return mailer;
+}
+const mailFrom = () => process.env.SMTP_FROM || process.env.SMTP_USER;
+
+const escapeHtml = (v) =>
+  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const rupees = (v) => `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const orderRefOf = (order) => String(order.order_number || order.id).replace(/[^A-Za-z0-9-]/g, '');
+
+/** Tells the shop about a paid order: who, where to deliver, and what to pack. */
+async function sendNewOrderAlert(order, customerEmail) {
+  const transporter = getMailer();
+  if (!transporter) {
+    console.log('✉️ New-order email not sent (SMTP not configured) for order', order.id);
+    return;
+  }
+  const a = order.shipping_address || {};
+  const ref = orderRefOf(order);
+  const placed = new Date(order.created_at || Date.now()).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+  const addressLines = [
+    a.name,
+    a.address_line_1,
+    a.address_line_2,
+    [a.city, a.state].filter(Boolean).join(', ') + (a.postal_code ? ` - ${a.postal_code}` : ''),
+    a.country,
+  ].filter((l) => l && String(l).trim());
+  const items = order.order_items || [];
+
+  const row = (label, value, strong = false) =>
+    `<tr><td style="padding:4px 0;color:#555;">${label}</td><td style="padding:4px 0;text-align:right;${strong ? 'font-weight:700;' : ''}">${value}</td></tr>`;
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;color:#111;max-width:600px;">
+      <h2 style="color:#0C2611;margin:0 0 4px;">New order ${escapeHtml(ref)}</h2>
+      <p style="margin:0 0 16px;color:#555;">Paid ${escapeHtml(rupees(order.total))} on ${escapeHtml(placed)}</p>
+
+      <h3 style="margin:16px 0 6px;">Deliver to</h3>
+      <p style="margin:0;line-height:1.5;">${addressLines.map(escapeHtml).join('<br>')}</p>
+      <p style="margin:8px 0 0;"><strong>Phone:</strong> ${escapeHtml(a.phone || '-')}<br>
+      <strong>Email:</strong> ${escapeHtml(customerEmail || '-')}</p>
+
+      <h3 style="margin:20px 0 6px;">Items</h3>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #ddd;text-align:left;">
+          <th style="padding:6px 0;">Product</th><th style="padding:6px 0;text-align:center;">Qty</th><th style="padding:6px 0;text-align:right;">Amount</th>
+        </tr>
+        ${items
+          .map(
+            (i) => `<tr style="border-bottom:1px solid #eee;">
+          <td style="padding:6px 0;">${escapeHtml(i.product_name)}</td>
+          <td style="padding:6px 0;text-align:center;">${escapeHtml(i.quantity)}</td>
+          <td style="padding:6px 0;text-align:right;">${escapeHtml(rupees(i.total_price))}</td></tr>`
+          )
+          .join('')}
+      </table>
+
+      <table style="width:100%;margin-top:10px;border-collapse:collapse;">
+        ${row('Subtotal', escapeHtml(rupees(order.subtotal)))}
+        ${Number(order.discount_amount) > 0 ? row(`Discount${order.promo_code ? ` (${escapeHtml(order.promo_code)})` : ''}`, '-' + escapeHtml(rupees(order.discount_amount))) : ''}
+        ${row('Delivery', Number(order.shipping_amount) > 0 ? escapeHtml(rupees(order.shipping_amount)) : 'Free')}
+        ${row('Total paid', escapeHtml(rupees(order.total)), true)}
+      </table>
+
+      <p style="margin:20px 0 0;font-size:12px;color:#777;">Razorpay payment ID: ${escapeHtml(order.payment_id || '-')}<br>
+      This order is also in the admin panel under Orders.</p>
+    </div>`;
+
+  const text = [
+    `New order ${ref}, paid ${rupees(order.total)} on ${placed}`,
+    '',
+    'DELIVER TO',
+    ...addressLines,
+    `Phone: ${a.phone || '-'}`,
+    `Email: ${customerEmail || '-'}`,
+    '',
+    'ITEMS',
+    ...items.map((i) => `${i.quantity} x ${i.product_name}  ${rupees(i.total_price)}`),
+    '',
+    `Subtotal: ${rupees(order.subtotal)}`,
+    ...(Number(order.discount_amount) > 0 ? [`Discount${order.promo_code ? ` (${order.promo_code})` : ''}: -${rupees(order.discount_amount)}`] : []),
+    `Delivery: ${Number(order.shipping_amount) > 0 ? rupees(order.shipping_amount) : 'Free'}`,
+    `Total paid: ${rupees(order.total)}`,
+    '',
+    `Razorpay payment ID: ${order.payment_id || '-'}`,
+  ].join('\n');
+
+  const info = await transporter.sendMail({
+    from: mailFrom(),
+    to: ORDER_ALERT_EMAIL,
+    replyTo: customerEmail || undefined,
+    subject: `New order ${ref}: ${a.name || 'customer'}, ${a.city || ''} (${rupees(order.total)})`.replace(/\s+,/g, ','),
+    html,
+    text,
+  });
+  console.log('✉️ New-order email sent to the shop:', info.messageId);
+}
+
 async function sendOrderConfirmationEmail(to, order) {
   if (!to) return;
-  if (!nodemailer || !process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+  const transporter = getMailer();
+  if (!transporter) {
     console.log('✉️ Email not sent (SMTP not configured) for order', order.id);
     return;
   }
 
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: process.env.SMTP_SECURE === 'true',
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  });
-
-  const from = process.env.SMTP_FROM || 'no-reply@sreeshivanifoods.com';
-  const orderRef = String(order.order_number || order.id).replace(/[^A-Za-z0-9-]/g, '');
+  const from = mailFrom();
+  const orderRef = orderRefOf(order);
   const total = `INR ${Number(order.total).toFixed(2)}`;
   const html = `
     <div style="font-family: Arial, sans-serif; color: #111;">
