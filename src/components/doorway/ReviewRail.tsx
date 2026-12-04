@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { reviews, type Review } from "../../data/reviews";
+import { reviews as clientReviews, type Review } from "../../data/reviews";
+import { fetchPublishedReviews } from "../../services/customerReviews";
+import { AddReviewCard } from "./AddReview";
 
 /**
  * Honest Reviews as rice-paper letters laid side by side on the green wall.
  * The row scroll-snaps; arrows, the pills under it, swipe and the keyboard all
  * move it. Every card has the same height; a long review folds and opens in
- * place with "Read more".
+ * place with "Read more". The client's reviews come first, then reviews
+ * customers sent from the site (once published), then the "Add your review" card.
  */
 
 const hasKannada = (s: string) => /[ಀ-೿]/.test(s);
@@ -107,7 +110,17 @@ export const ReviewRail = () => {
   const [first, setFirst] = useState(0); // index of the first card in view
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
-  const count = reviews.length;
+  const [sent, setSent] = useState<Review[]>([]);
+  const reviews = [...clientReviews, ...sent];
+  const count = reviews.length + 1; // + the "Add your review" card
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublishedReviews().then((list) => !cancelled && setSent(list));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const cards = () => Array.from(railRef.current?.children ?? []) as HTMLElement[];
 
@@ -137,6 +150,9 @@ export const ReviewRail = () => {
     };
   }, [sync]);
 
+  // published customer reviews arrive after the first paint
+  useEffect(() => sync(), [sent.length, sync]);
+
   const goTo = (i: number) => {
     const rail = railRef.current;
     const list = cards();
@@ -145,8 +161,6 @@ export const ReviewRail = () => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     rail.scrollTo({ left: list[n].offsetLeft - list[0].offsetLeft, behavior: reduce ? "auto" : "smooth" });
   };
-
-  if (count === 0) return null;
 
   const arrowClass =
     "grid h-11 w-11 place-items-center rounded-full bg-door-marigold text-door-ink transition-[background-color,opacity] duration-200 hover:bg-door-marigold-2 focus-visible:outline-door-marigold disabled:cursor-default disabled:opacity-35 disabled:hover:bg-door-marigold";
@@ -180,6 +194,7 @@ export const ReviewRail = () => {
           aria-label="Customer reviews"
           tabIndex={0}
           onKeyDown={(e) => {
+            if ((e.target as HTMLElement).closest("dialog")) return; // typing in the review form
             const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
             if (!step) return;
             e.preventDefault();
@@ -188,15 +203,16 @@ export const ReviewRail = () => {
           className="mt-10 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] focus-visible:outline-door-sand sm:mt-[52px] sm:gap-6 sm:scroll-px-8 sm:px-8 lg:scroll-px-[72px] lg:px-[72px] [&::-webkit-scrollbar]:hidden after:w-px after:shrink-0 after:content-['']"
         >
           {reviews.map((r, i) => (
-            <Letter key={r.name} review={r} index={i} />
+            <Letter key={r.id ?? r.name} review={r} index={i} />
           ))}
+          <AddReviewCard />
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-6 px-5 sm:px-8 lg:px-[72px]">
           <div className="flex items-center gap-0.5">
             {reviews.map((r, i) => (
               <button
-                key={r.name}
+                key={r.id ?? r.name}
                 type="button"
                 onClick={() => goTo(i)}
                 aria-label={`Show review by ${r.name}`}

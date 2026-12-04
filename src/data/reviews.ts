@@ -1,3 +1,4 @@
+import anandpatil from "../assets/reviews/anandpatil.webp";
 import darshankumar from "../assets/reviews/darshankumar.webp";
 import drshruthiraj from "../assets/reviews/drshruthiraj.webp";
 import drsyedazharahmed from "../assets/reviews/drsyedazharahmed.webp";
@@ -12,24 +13,50 @@ import sivakrishna from "../assets/reviews/sivakrishna.webp";
  * Customer reviews shown on the home page ("Honest Reviews"), as the guest
  * register. Every entry was supplied by the client (Sree Shivani Foods) over
  * WhatsApp on 2026-12-02, with the customer's name, profession and photo, and
- * is published with their permission. They show in this order. The text is the customer's own words:
+ * is published with their permission. They show in this order (client, 2026-12-04: Dr. Azhar Ahmed first, then
+ * Dr. Darshan Kumar; the rest in any order). The text is the customer's own words:
  * keep it as sent. Kannada and Telugu reviews stay in the original language.
  *
  * To add one: put a square face photo in src/assets/reviews/, import it here
  * and add an entry. `photo` is optional; without one the card shows only the name
  * and profession (client: no placeholders).
+ *
+ * Customers can also send their own from the "Add your review" card; those wait
+ * for an admin to publish them and then show after these.
  */
 export type Review = {
+  id?: string; // set on reviews customers sent from the site (src/services/customerReviews.ts)
   name: string;
   role: string; // profession, as the customer gave it (kept to two lines on the card)
   credentials?: string; // further titles, shown at the end of the opened review
   text: string; // paragraphs separated by a blank line
-  product: "Health Mix" | "Ennegayi Premix";
+  product?: "Health Mix" | "Ennegayi Premix";
   photo?: string;
   lang?: "kn" | "te"; // the review's language when it is not English
 };
 
 export const reviews: Review[] = [
+  {
+    name: "Prof. Dr. Syed Azhar Ahmed",
+    role: "Director, International Office, Garden City University",
+    credentials: "Life Member of the Association of Food Scientists & Technologists India (AFSTI, CSIR-CFTRI) and the Nutrition Society of India (ICMR-NIN)",
+    product: "Ennegayi Premix",
+    photo: drsyedazharahmed,
+    text: `Devanagari Ennegayi Premix has retained the traditional taste of North Karnataka-style stuffed brinjal curry, with an appropriate balance of regional spices and the distinctive nutty flavour of the masala. I liked the pleasant aroma of freshly roasted spices, appropriate thickness and smoothness of the gravy.
+
+I am very happy of the concept of Devanagari Ennegayi Premix on maintaining traditional flavour, ingredient quality, consistency and ease of preparation.
+
+Devanagari Ennegayi Premix represents a promising convenience-food concept that will help preserve and popularise the culinary heritage of North Karnataka. Authenticity of taste and quality of ingredients have remained to express the freshness.
+
+I highly recommend this product as it has given me the aesthetics of the original taste of Karnataka.`,
+  },
+  {
+    name: "Dr. Darshan Kumar",
+    role: "MBBS, MD",
+    product: "Health Mix",
+    photo: darshankumar,
+    text: "I would definitely suggest my patients diagnosed with diabetes - Devanagari Health Mix, as it has absolutely Zero Sugar. It also deserves to be a part of our regular diet as it is chemical free and suitable for all ages. Its nutritive nature and absence of artificial flavouring agents are what makes it a trustworthy option for our Kid's health.",
+  },
   {
     name: "Dr. Shruthi Raj",
     role: "Singer & Emcee",
@@ -38,13 +65,6 @@ export const reviews: Review[] = [
     text: `We've been having Devanagari Health Mix for breakfast every morning for a year now. My 8-year-old enjoys it so much that he cannot skip it.
 
 I even used it immediately after surgery as part of a diet plan due to its health benefits.`,
-  },
-  {
-    name: "Dr. Darshan Kumar",
-    role: "MBBS, MD",
-    product: "Health Mix",
-    photo: darshankumar,
-    text: "I would definitely suggest my patients diagnosed with diabetes - Devanagari Health Mix, as it has absolutely Zero Sugar. It also deserves to be a part of our regular diet as it is chemical free and suitable for all ages. Its nutritive nature and absence of artificial flavouring agents are what makes it a trustworthy option for our Kid's health.",
   },
   {
     name: "Maanika",
@@ -73,20 +93,6 @@ It's lovely to find a product that brings together good taste, nutrition and qua
     text: "Devanagari health mix is a wholesome blend with great taste easy to prepare, quick, delicious and an amazing addition to a healthy diet without much efforts. Like that i can quickly prep and have it on my busy days without compensating on my nutrition.",
   },
   {
-    name: "Prof. Dr. Syed Azhar Ahmed",
-    role: "Director, International Office, Garden City University",
-    credentials: "Life Member of the Association of Food Scientists & Technologists India (AFSTI, CSIR-CFTRI) and the Nutrition Society of India (ICMR-NIN)",
-    product: "Ennegayi Premix",
-    photo: drsyedazharahmed,
-    text: `Devanagari Ennegayi Premix has retained the traditional taste of North Karnataka-style stuffed brinjal curry, with an appropriate balance of regional spices and the distinctive nutty flavour of the masala. I liked the pleasant aroma of freshly roasted spices, appropriate thickness and smoothness of the gravy.
-
-I am very happy of the concept of Devanagari Ennegayi Premix on maintaining traditional flavour, ingredient quality, consistency and ease of preparation.
-
-Devanagari Ennegayi Premix represents a promising convenience-food concept that will help preserve and popularise the culinary heritage of North Karnataka. Authenticity of taste and quality of ingredients have remained to express the freshness.
-
-I highly recommend this product as it has given me the aesthetics of the original taste of Karnataka.`,
-  },
-  {
     name: "Sivakrishna",
     role: "Founder & CEO, Scinetra Forensics Pvt. Ltd., Andhra Pradesh",
     product: "Ennegayi Premix",
@@ -105,6 +111,7 @@ I highly recommend this product as it has given me the aesthetics of the origina
     name: "ಆನಂದ್ ಗೌಡ ಪಾಟೀಲ್",
     role: "Musician (National awardee)",
     product: "Health Mix",
+    photo: anandpatil,
     lang: "kn",
     text: `ದೇವನಗರಿ ಹೆಲ್ತ್ ಮಿಕ್ಸ್ ಪೌಡರ್ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ.
 

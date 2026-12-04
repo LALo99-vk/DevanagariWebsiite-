@@ -7,6 +7,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  MessageSquareQuote,
   Package,
   ReceiptText,
   RotateCcw,
@@ -20,6 +21,7 @@ import { useAuth } from "../context/AuthContext";
 import { useAdmin } from "../context/AdminContext";
 import { supabase } from "../lib/supabaseClient";
 import { MESSAGES_CHANGED } from "../pages/admin/Messages";
+import { REVIEWS_CHANGED } from "../pages/admin/Reviews";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -39,6 +41,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [toShip, setToShip] = useState(0);
   const [unread, setUnread] = useState(0);
+  const [waitingReviews, setWaitingReviews] = useState(0);
   const { logout } = useAuth();
   const { adminUser, isSuperAdmin } = useAdmin();
   const location = useLocation();
@@ -84,10 +87,30 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     };
   }, [location.pathname]);
 
+  // Customer reviews waiting to be published, shown as a badge on Reviews.
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () =>
+      supabase
+        .from("customer_reviews")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending")
+        .then(({ count }) => {
+          if (!cancelled) setWaitingReviews(count || 0);
+        });
+    refresh();
+    window.addEventListener(REVIEWS_CHANGED, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(REVIEWS_CHANGED, refresh);
+    };
+  }, [location.pathname]);
+
   const navigation: NavItem[] = [
     { name: "Shelf", href: "/admin", icon: LayoutGrid },
     { name: "Orders", href: "/admin/orders", icon: ReceiptText, badge: toShip },
     { name: "Messages", href: "/admin/messages", icon: Mail, badge: unread },
+    { name: "Reviews", href: "/admin/reviews", icon: MessageSquareQuote, badge: waitingReviews },
     { name: "Products", href: "/admin/products", icon: Package },
     { name: "Earnings", href: "/admin/analytics", icon: BarChart3 },
     { name: "Promo codes", href: "/admin/promo-codes", icon: Tag },

@@ -34,25 +34,28 @@ export default function About() {
       ),
     },
     {
-      label: "Our Vision",
-      value: (
-        <p className="font-display font-light max-w-[60ch] text-[1.3rem] leading-[1.55] text-cream">
-          We believe that true wellness begins with what we eat. Our malt powder
-          is crafted to nourish the body and soul...
-        </p>
-      ),
-    },
-    {
+      // wording is the client's own, from their About Us PDF (2026-12-04): keep it as written
       label: "Our Mission",
       value: (
         <p className="font-display font-light max-w-[60ch] text-[1.3rem] leading-[1.55] text-cream">
-          Our mission is to empower well-being through nutrient-rich, food-first
-          nourishment that honors the body's wisdom...
+          To bring authentic regional culinary heritage and wholesome everyday
+          foods into modern kitchens—crafted with quality and care for today’s
+          fast-paced routines.
         </p>
       ),
     },
     {
-      label: "Manufactured by",
+      label: "Our Vision",
+      value: (
+        <p className="font-display font-light max-w-[60ch] text-[1.3rem] leading-[1.55] text-cream">
+          To be a trusted household food brand across Karnataka and beyond,
+          where timeless regional flavors and everyday nourishment belong on
+          every generation’s table.
+        </p>
+      ),
+    },
+    {
+      label: "Manufactured and Marketed by",
       value: (
         <div>
           <p className="font-display text-[1.4rem] text-cream">Sree Shivani Foods</p>
@@ -71,6 +74,9 @@ export default function About() {
         <div className="flex flex-wrap gap-3">
           <span className="rounded-lg border border-gold-400/70 px-3 py-1.5 text-[14px] font-semibold text-gold-200">
             FSSAI Lic. No: <span className="tabular-nums">21226208000906</span>
+          </span>
+          <span className="rounded-lg border border-gold-400/70 px-3 py-1.5 text-[14px] font-semibold text-gold-200">
+            GST No: <span className="tabular-nums">29EGTPD3036C1ZF</span>
           </span>
         </div>
       ),
