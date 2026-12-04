@@ -27,7 +27,7 @@ const Footer = () => {
                 <Facebook size={17} strokeWidth={1.6} />
               </a>
               <a
-                href="https://www.instagram.com/sreeshivanifoods?igsh=M3JsbzB1bXdtcXNy"
+                href="https://www.instagram.com/sreejith.skumar"
                 aria-label="Instagram"
                 className="grid h-10 w-10 place-items-center rounded-full border border-gold-400/30 text-gold-300 transition-colors hover:border-gold-300 hover:text-gold-200"
               >
@@ -84,13 +84,13 @@ const Footer = () => {
                 WhatsApp us
               </a>
               <a
-                href="https://www.instagram.com/sreeshivanifoods?igsh=M3JsbzB1bXdtcXNy"
+                href="https://www.instagram.com/sreejith.skumar"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-3 text-mist transition-colors hover:text-gold-300"
               >
                 <Instagram size={16} strokeWidth={1.6} className="shrink-0 text-gold-400" />
-                @sreeshivanifoods
+                @sreejith.skumar
               </a>
               <div className="flex items-start gap-3 text-mist">
                 <MapPin size={16} strokeWidth={1.6} className="mt-1 shrink-0 text-gold-400" />
