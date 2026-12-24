@@ -9,6 +9,7 @@ import { NewRibbon } from "../components/doorway/NewRibbon";
 import { PACKS, PRODUCT_LINES, packKeyFor, formatRupees, formatWeight, type PackKey } from "../data/packs";
 import { ReviewRail } from "../components/doorway/ReviewRail";
 import { supabase } from "../lib/supabaseClient";
+import { ChristmasGarland, SnowCap, SnowDrift, Snowfall, isChristmas } from "../components/doorway/Christmas";
 
 /*
  * The hero scene is drawn on a 900 x 600 unit board (the stones photo is 900
@@ -177,6 +178,7 @@ const Arrow = () => (
 const Home = () => {
   const prices = usePackPrices();
   const ennegayi = prices["ennegayi-100"];
+  const festive = isChristmas();
 
   return (
     <div
@@ -185,7 +187,16 @@ const Home = () => {
     >
       {/* ───────── The doorway: green wall, thorana, packs on the threshold ───────── */}
       <section className="relative z-10 bg-door-wall pt-20 md:pt-24 text-door-paper">
-        <Thorana className="absolute inset-x-0 top-20 md:top-24" />
+        {festive ? (
+          <>
+            <ChristmasGarland className="absolute inset-x-0 top-20 md:top-24" />
+            {/* snow banked along the wall where it meets the floor */}
+            <SnowDrift className="absolute inset-x-0 -bottom-px h-7 w-full sm:h-9" />
+            <Snowfall />
+          </>
+        ) : (
+          <Thorana className="absolute inset-x-0 top-20 md:top-24" />
+        )}
         <div className="relative mx-auto flex max-w-[90rem] flex-col px-5 sm:px-8 lg:px-[72px] xl:min-h-[var(--wall-min)] xl:flex-row xl:items-center">
           <div className="relative z-10 pb-6 pt-[27vw] sm:pb-12 sm:pt-36 xl:w-[30rem] xl:shrink-0 xl:pb-24 xl:pt-36">
             {/* on phones the logo is in the navbar instead */}
@@ -209,10 +220,13 @@ const Home = () => {
             <p className="mt-3 font-script text-[54px] leading-none text-door-paper sm:mt-4 sm:text-[62px]">
               Sree Shivani Foods
             </p>
-            <Link to="/shop" className={`${btnMarigold} mt-8 w-full sm:w-auto`}>
-              Shop now
-              <Arrow />
-            </Link>
+            <div className="relative mt-8 sm:w-fit">
+              <Link to="/shop" className={`${btnMarigold} w-full sm:w-auto`}>
+                Shop now
+                <Arrow />
+              </Link>
+              {festive && <SnowCap className="absolute -top-2 left-2 h-5 w-[calc(100%-16px)]" />}
+            </div>
           </div>
 
           <div className="-mx-5 -mt-8 flex justify-center sm:mx-0 sm:mt-0 xl:absolute xl:bottom-0 xl:right-[72px] xl:block">
