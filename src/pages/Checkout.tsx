@@ -7,6 +7,7 @@ import { useNotification } from "../context/NotificationContext";
 import razorpayService from "../services/razorpay";
 import AddressManagement from "../components/AddressManagement";
 import BackButton from "../components/BackButton";
+import { SHOP_PHONE, userMessage } from "../lib/userMessage";
 
 const Checkout = () => {
   const { items: cartItems, clearCart } = useCart();
@@ -143,9 +144,10 @@ const Checkout = () => {
             console.error("❌ Error processing order:", error);
             showError(
               "Order Processing Error",
-              error instanceof Error
-                ? error.message
-                : "Payment was successful but there was an error processing your order. Please contact support."
+              userMessage(
+                error,
+                `We couldn't confirm your order. If money was taken, please don't pay again. Call us on ${SHOP_PHONE}.`
+              )
             );
           }
         },

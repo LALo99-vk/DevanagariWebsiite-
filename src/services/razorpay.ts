@@ -1,3 +1,4 @@
+import { CustomerError } from "../lib/userMessage";
 import { supabase } from "../lib/supabaseClient";
 
 export interface CartItem {
@@ -177,7 +178,7 @@ async function authHeaders(): Promise<Record<string, string>> {
     data: { session },
   } = await supabase.auth.getSession();
   if (!session?.access_token) {
-    throw new Error("Please sign in to continue");
+    throw new CustomerError("Please sign in to continue");
   }
   return {
     "Content-Type": "application/json",
@@ -185,12 +186,16 @@ async function authHeaders(): Promise<Record<string, string>> {
   };
 }
 
-async function readError(response: Response): Promise<string> {
+// Our server writes its errors for customers, apart from these setup faults.
+const INTERNAL_ERRORS = /configur|internal server|endpoint not found|invalid json/i;
+
+async function readError(response: Response): Promise<Error> {
   try {
-    const data = (await response.json()) as { error?: string };
-    return data.error || `HTTP error! status: ${response.status}`;
+    const { error } = (await response.json()) as { error?: string };
+    if (error && !INTERNAL_ERRORS.test(error)) return new CustomerError(error);
+    return new Error(error || `HTTP error! status: ${response.status}`);
   } catch {
-    return `HTTP error! status: ${response.status}`;
+    return new Error(`HTTP error! status: ${response.status}`);
   }
 }
 
@@ -228,7 +233,7 @@ const razorpayService = {
     });
 
     if (!response.ok) {
-      throw new Error(await readError(response));
+      throw await readError(response);
     }
 
     return (await response.json()) as RazorpayOrder;
@@ -350,7 +355,7 @@ const razorpayService = {
     });
 
     if (!response.ok) {
-      throw new Error(await readError(response));
+      throw await readError(response);
     }
 
     return (await response.json()) as PaymentVerificationResponse;
@@ -364,7 +369,7 @@ const razorpayService = {
     );
 
     if (!response.ok) {
-      throw new Error(await readError(response));
+      throw await readError(response);
     }
 
     return (await response.json()) as CancelOrderResponse;

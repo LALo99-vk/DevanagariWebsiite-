@@ -17,6 +17,7 @@ import { supabase } from "../lib/supabaseClient";
 import razorpayService from "../services/razorpay";
 import logo from "../assets/logo-devanagari.webp";
 import placeholderImg from "../assets/shop/ingredients.png";
+import { SHOP_PHONE, userMessage } from "../lib/userMessage";
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -377,9 +378,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
             console.error("❌ Error processing order:", error);
             showError(
               "Order Processing Error",
-              error instanceof Error
-                ? error.message
-                : "Payment was successful but there was an error processing your order. Please contact support."
+              userMessage(
+                error,
+                `We couldn't confirm your order. If money was taken, please don't pay again. Call us on ${SHOP_PHONE}.`
+              )
             );
           }
         },
@@ -394,9 +396,7 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose }) => {
       console.error("Payment error:", error);
       showError(
         "Payment Error",
-        error instanceof Error
-          ? error.message
-          : "Failed to initiate payment. Please try again."
+        userMessage(error, "We couldn't start the payment. Please try again.")
       );
     } finally {
       setPaymentLoading(false);

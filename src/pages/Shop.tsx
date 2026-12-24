@@ -4,7 +4,6 @@ import {
   Plus,
   ShoppingCart,
   CheckCircle,
-  AlertCircle,
   Check,
   Copy,
 } from "lucide-react";
@@ -17,13 +16,7 @@ import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { useNotification } from "../context/NotificationContext";
 import { supabase } from "../lib/supabaseClient";
-import { checkDatabaseSetup } from "../utils/databaseCheck";
-import {
-  checkDatabaseStatus,
-  getDatabaseSetupInstructions,
-  DatabaseStatus,
-} from "../utils/databaseSetupHelper";
-import "../utils/verifyDatabase"; // Import verification utility
+import { SHOP_PHONE, userMessage } from "../lib/userMessage";
 import firstPageFlipkart from "../assets/shop/First page Flipkart.png";
 
 interface Product {
@@ -43,12 +36,10 @@ const Shop = () => {
   const [addingToCart, setAddingToCart] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
-  const [databaseStatus, setDatabaseStatus] = useState<DatabaseStatus | null>(
-    null
-  );
+  const [loadFailed, setLoadFailed] = useState(false);
   const { addItem } = useCart();
   const { user, loginWithGoogle } = useAuth();
-  const { showError, showWarning, showNotification } = useNotification();
+  const { showError, showNotification } = useNotification();
   const location = useLocation();
 
   // Home links straight to a pack (/shop#health-500): scroll to it once the cards exist.
@@ -59,59 +50,26 @@ const Shop = () => {
   }, [loading, location.hash]);
 
   useEffect(() => {
-    const initializeShop = async () => {
+    const loadProducts = async () => {
       try {
-        // Check database setup (with timeout to prevent hanging)
-        const setupPromise = checkDatabaseSetup();
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Database check timeout")), 10000)
-        );
-
-        await Promise.race([setupPromise, timeoutPromise]);
-
-        // Check database status for better error handling
-        const status = await checkDatabaseStatus();
-        setDatabaseStatus(status);
-
-        // Fetch products from database
-        await fetchProducts();
-
-        console.log("Shop initialized with database status:", status);
+        const { data, error } = await supabase
+          .from("products")
+          .select("*")
+          .order("created_at", { ascending: false })
+          // give up rather than spin forever
+          .abortSignal(AbortSignal.timeout(10000));
+        if (error) throw error;
+        setProducts(data || []);
       } catch (error) {
-        console.error("Error initializing shop:", error);
-        setDatabaseStatus({
-          isConnected: false,
-          tablesExist: false,
-          missingTables: [],
-          error: error instanceof Error ? error.message : "Unknown error",
-        });
+        console.error("Error loading products:", error);
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
     };
 
-    initializeShop();
+    loadProducts();
   }, []);
-
-  const fetchProducts = async () => {
-    try {
-      console.log("🛍️ Fetching products from database...");
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Error fetching products:", error);
-        throw error;
-      }
-
-      setProducts(data || []);
-    } catch (error) {
-      console.error("Error fetching products:", error);
-      setProducts([]);
-    }
-  };
 
   const handleAddToCart = async (product: Product, quantity: number = 1) => {
     if (!user) {
@@ -150,26 +108,10 @@ const Shop = () => {
       setTimeout(() => setShowSuccess(null), 3000);
     } catch (error) {
       console.error("❌ Shop: Error adding to cart:", error);
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
-
-      // Show more specific error messages
-      if (errorMessage.includes("Database tables not found")) {
-        showError(
-          "Database Setup Required",
-          `${errorMessage}\n\nPlease follow the setup instructions to create the required database tables.`
-        );
-      } else if (errorMessage.includes("User must be logged in")) {
-        showWarning(
-          "Sign In Required",
-          "Please sign in to add items to your cart"
-        );
-      } else {
-        showError(
-          "Add to Cart Failed",
-          `Failed to add item to cart: ${errorMessage}\n\nPlease check the console for more details.`
-        );
-      }
+      showError(
+        "Add to Cart Failed",
+        userMessage(error, "We couldn't add this to your cart. Please try again.")
+      );
     } finally {
       setAddingToCart(null);
     }
@@ -186,50 +128,21 @@ const Shop = () => {
     );
   }
 
-  // Show database setup error if needed
-  if (
-    databaseStatus &&
-    (!databaseStatus.isConnected || !databaseStatus.tablesExist)
-  ) {
+  if (loadFailed) {
     return (
-      <div className="bg-emerald-950 pt-20 md:pt-24 min-h-screen">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="panel p-8">
-            <div className="flex items-center mb-4">
-              <AlertCircle className="text-rose-300 mr-3" size={24} />
-              <h2 className="font-display text-2xl text-cream">
-                Database Setup Required
-              </h2>
-            </div>
-            <div className="text-mist whitespace-pre-line text-sm leading-relaxed">
-              {getDatabaseSetupInstructions(databaseStatus)}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href="https://supabase.com/dashboard/project/yclgaxigalixrimuixgo/sql"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-gold"
-              >
-                🚀 Setup Database Now
-              </a>
-              <button
-                onClick={() => window.location.reload()}
-                className="btn-outline-gold"
-              >
-                Refresh Page
-              </button>
-              <button
-                onClick={() => {
-                  console.log("Verifying database setup...");
-                  (window as any).verifyDatabaseSetup?.();
-                }}
-                className="btn-outline-gold"
-              >
-                Verify Setup
-              </button>
-            </div>
-          </div>
+      <div className="flex min-h-screen items-center justify-center bg-door-wall px-5 pt-20 text-center font-lora text-door-paper md:pt-24">
+        <div className="max-w-md">
+          <h1 className="text-[30px] leading-tight text-door-sand">We couldn't load our products</h1>
+          <p className="mt-3 text-[17px]">
+            Please try again, or call us on{" "}
+            <a href={`tel:${SHOP_PHONE}`} className="underline">{SHOP_PHONE}</a> to order.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-8 rounded-full bg-door-marigold px-8 py-3 font-semibold text-door-ink hover:bg-door-marigold-2"
+          >
+            Try again
+          </button>
         </div>
       </div>
     );

@@ -328,7 +328,8 @@ const Cart = () => {
     try {
       await updateQty(itemId, quantity);
     } catch (error) {
-      showError("Couldn't update quantity", error instanceof Error ? error.message : "Please try again.");
+      console.error("Error updating quantity:", error);
+      showError("Couldn't update quantity", "Please try again.");
     }
   };
 

@@ -32,7 +32,7 @@ const AuthCallback: React.FC = () => {
 
         if (error) {
           console.error("Auth callback error:", error);
-          setError(error.message);
+          setError("We couldn't sign you in. Please try again.");
           return;
         }
 
@@ -56,7 +56,7 @@ const AuthCallback: React.FC = () => {
 
             if (sessionError) {
               console.error("Error setting session:", sessionError);
-              setError(sessionError.message);
+              setError("We couldn't sign you in. Please try again.");
               return;
             }
 

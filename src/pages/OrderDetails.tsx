@@ -22,6 +22,7 @@ import { useAuth } from "../context/AuthContext";
 import { useNotification } from "../context/NotificationContext";
 import razorpayService from "../services/razorpay";
 import type { Order, OrderItem } from "../services/supabase";
+import { SHOP_PHONE, userMessage } from "../lib/userMessage";
 
 const OrderDetails: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -137,9 +138,10 @@ const OrderDetails: React.FC = () => {
       await refetchOrder();
       showError(
         "Cancellation Failed",
-        `${
-          error instanceof Error ? error.message : "Unknown error"
-        }\n\nIf this keeps happening, contact support with Order ID: ${order.id}`
+        `${userMessage(
+          error,
+          "We couldn't cancel this order."
+        )}\n\nIf this keeps happening, call us on ${SHOP_PHONE} with Order ID: ${order.id}`
       );
     }
   };

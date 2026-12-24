@@ -264,18 +264,7 @@ const Settings = () => {
     } catch (error) {
       console.error("❌ Error updating profile:", error);
 
-      let errorMessage = "Failed to update profile";
-      if (error instanceof Error) {
-        if (error.message.includes("timeout")) {
-          errorMessage = "Profile update timed out. Please try again.";
-        } else if (error.message.includes("Database")) {
-          errorMessage = "Database connection issue. Please try again.";
-        } else {
-          errorMessage = `Error: ${error.message}`;
-        }
-      }
-
-      showError("Profile Update Failed", errorMessage);
+      showError("Profile Update Failed", "Your profile wasn't saved. Please try again.");
     } finally {
       console.log(
         "🏁 Profile update process finished - setting saving to false"
